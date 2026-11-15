@@ -1,11 +1,11 @@
   black:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
     - name: Check format of Python code
-      uses: psf/black@stable
+      uses: psf/black@258e7dbf348bc23cb70b8cdf693481c04634ebcc # 26.10.1
       with:
         options: "--check"
         src: "."

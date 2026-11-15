@@ -8,7 +8,7 @@
           configure_options: '${coverage_linux_configure_options}'
           codecov_name: 'ubuntu-26.04-gcc-no-optimization'
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
     - name: Install build dependencies
@@ -35,7 +35,7 @@
           (cd $${DIRECTORY} && find . -maxdepth 1 -name \*.gcno -type f -exec gcov -pb {} \;) \
         done
     - name: Upload coverage report to Codecov
-      uses: codecov/codecov-action@v6
+      uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
       with:
         name: $${{ matrix.codecov_name }}
         token: $${{ secrets.CODECOV_TOKEN }}

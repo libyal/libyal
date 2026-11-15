@@ -2,7 +2,7 @@
 name: build_package
 concurrency:
   group: $${{ github.workflow }}-$${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: $${{ github.ref != 'refs/heads/main' }}
 on:
   pull_request:
   push:
@@ -29,7 +29,7 @@ jobs:
       run: |
         apt update -q
         apt install -y ${dpkg_package_dependencies}
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
     - name: Download test data
@@ -62,7 +62,7 @@ jobs:
     - name: Install build dependencies
       run: |
         dnf install -y @development-tools ${rpm_package_dependencies}
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
     - name: Download test data
@@ -86,7 +86,7 @@ jobs:
         - os: macos-26
           configure_options: ''
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
     - name: Install build dependencies

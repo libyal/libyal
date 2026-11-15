@@ -8,11 +8,11 @@
     steps:
     - name: Configure git
       run: git config --global core.autocrlf false
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
     - name: Install Cygwin and build dependencies
-      uses: cygwin/cygwin-install-action@v6
+      uses: cygwin/cygwin-install-action@5a1b0cd107181fa6bb6bf3f90d500f4fb3132f18 # v7
       with:
         packages: ${cygwin_build_dependencies}
         platform: x86_64

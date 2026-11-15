@@ -728,6 +728,9 @@ class ConfigurationFileGenerator(interface.SourceFileGenerator):
 
             tests_files.append(f"/{source_file_path[:-2]:s}")
 
+        if "ossfuzz" in project_configuration.project_features:
+            tests_files.append("/ossfuzz/*_fuzzer")
+
         tools_executables = [
             "/".join(["", project_configuration.tools_directory, name])
             for name in sorted(project_configuration.tools_names)
@@ -1113,7 +1116,7 @@ class ConfigurationFileGenerator(interface.SourceFileGenerator):
             msys2_mingw_build_dependencies.append("mingw-w64-x86_64-zlib")
 
         if "python_bindings" in project_features:
-            msys2_mingw_build_dependencies.append("mingw-w64-x86_64-python3")
+            msys2_mingw_build_dependencies.append("mingw-w64-x86_64-python")
 
         return " ".join(sorted(msys2_mingw_build_dependencies))
 
