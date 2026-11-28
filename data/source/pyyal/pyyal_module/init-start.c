@@ -40,6 +40,18 @@ PyMODINIT_FUNC init${python_module_name}(
 		return;
 #endif
 	}
+#ifdef Py_GIL_DISABLED
+	if( PyUnstable_Module_SetGIL(
+	     module,
+	     Py_MOD_GIL_NOT_USED ) != 0 )
+	{
+		Py_DecRef(
+		 module );
+
+		return( NULL );
+	}
+#endif
+
 #if PY_VERSION_HEX < 0x03070000
 	PyEval_InitThreads();
 #endif

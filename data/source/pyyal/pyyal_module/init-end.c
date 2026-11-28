@@ -11,6 +11,9 @@ on_error:
 	PyGILState_Release(
 	 gil_state );
 
+	Py_DecRef(
+	 module );
+
 #if PY_MAJOR_VERSION >= 3
 	return( NULL );
 #else

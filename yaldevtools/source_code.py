@@ -680,7 +680,7 @@ class PythonTypeObjectFunctionPrototype:
             description = [f"Determines if the {type_name:s} is {value_name:s}."]
 
         elif self.function_type == definitions.FUNCTION_TYPE_SET:
-            description = ["Sets the {value_name:s}."]
+            description = [f"Sets the {value_name:s}."]
 
         return description
 

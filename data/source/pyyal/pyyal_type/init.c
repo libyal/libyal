@@ -35,6 +35,24 @@ int ${python_module_name}_${type_name}_init(
 
 		return( -1 );
 	}
+#if defined( Py_GIL_DISABLED )
+	if( memory_set(
+	     &( pycaes_context->mutex ),
+	     0,
+	     sizeof( PyMutex ) )
+	{
+		${python_module_name}_error_raise(
+		 error,
+		 PyExc_MemoryError,
+		 "%s: unable to clear mutex.",
+		 function );
+
+		libcerror_error_free(
+		 &error );
+
+		return( -1 );
+	}
+#endif
 	return( 0 );
 }
 
