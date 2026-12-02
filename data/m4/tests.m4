@@ -1,6 +1,6 @@
 dnl Functions for testing
 dnl
-dnl Version: 20260703
+dnl Version: 20261129
 
 dnl Function to check if pthread_rwlock_unlock can be hooked for testing
 AC_DEFUN([AX_TESTS_CHECK_CAN_HOOK_PTHREAD_RWLOCK_UNLOCK],
@@ -91,7 +91,7 @@ AC_DEFUN([AX_TESTS_CHECK_HAVE_MANPAGE_LINTER],
       [LC_ALL="en_US.UTF-8" MANROFFSEQ="" MANWIDTH="80" "$MAN" --warnings -E UTF-8 -l -Tutf8 -Z conftest.1 >/dev/null 2>conftest.err
       AS_IF(
         [test $? -eq 0 && ! test -s conftest.err],
-	[ac_cv_have_manpage_linter="man-db"])
+        [ac_cv_have_manpage_linter="man-db"])
       ])
 
     AS_IF(
@@ -100,7 +100,7 @@ AC_DEFUN([AX_TESTS_CHECK_HAVE_MANPAGE_LINTER],
 
       AS_IF(
         [test $? -eq 0 && ! test -s conftest.err],
-	[ac_cv_have_manpage_linter="mandoc"])
+        [ac_cv_have_manpage_linter="mandoc"])
       ])
 
     rm -f conftest.1 conftest.err

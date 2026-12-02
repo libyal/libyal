@@ -28,7 +28,7 @@
  */
 #if ( defined( _MSC_VER ) && ( _MSC_VER < 1600 ) ) || ( defined( __BORLANDC__ ) && ( __BORLANDC__ <= 0x0560 ) )
 
-#ifdef __cplusplus
+#if defined( __cplusplus )
 extern "C" {
 #endif
 
@@ -75,7 +75,7 @@ typedef __int64 int64_t;
 typedef unsigned __int64 uint64_t;
 #endif
 
-#ifdef __cplusplus
+#if defined( __cplusplus )
 }
 #endif
 
@@ -107,9 +107,9 @@ typedef unsigned __int64 uint64_t;
 #error Missing integer type definitions (inttypes.h, stdint.h)
 #endif
 
-#endif
+#endif /* ( defined( _MSC_VER ) && ( _MSC_VER < 1600 ) ) || ( defined( __BORLANDC__ ) && ( __BORLANDC__ <= 0x0560 ) ) */
 
-#ifdef __cplusplus
+#if defined( __cplusplus )
 extern "C" {
 #endif
 
@@ -197,5 +197,5 @@ typedef int64_t off64_t;
 #undef ${library_name:upper_case}_DEFINITION_UNIX98
 #endif
 
-#endif
+#endif /* defined( __BORLANDC__ ) && ( __BORLANDC__ <= 0x0520 ) */
 

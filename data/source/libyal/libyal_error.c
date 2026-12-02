@@ -77,7 +77,7 @@ int ${library_name}_error_sprint(
  */
 int ${library_name}_error_backtrace_fprint(
      ${library_name}_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 
