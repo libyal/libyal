@@ -5,6 +5,8 @@
         include:
         - configure_options: '${coverage_msys2_mingw_configure_options}'
           codecov_name: 'mingw-w64-gcc-no-optimization'
+        - configure_options: '--enable-code-coverage --enable-wide-character-type --disable-winapi'
+          codecov_name: 'mingw-w64-gcc-no-optimization-no-winapi'
     steps:
     - name: Configure git
       run: git config --global core.autocrlf false

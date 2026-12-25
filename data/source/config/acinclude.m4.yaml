@@ -6,39 +6,6 @@ file: acinclude.m4/check_library.m4
 placeholders:
 - library_name
 ---
-identifier: generate_check_tools
-type: group
-condition: "'tools' in project_features"
-operations:
-- generate_check_tools_start
-- generate_check_tools_log_handle
-- generate_check_tools_mount_tool
-- generate_check_tools_end
----
-identifier: generate_check_tools_end
-type: template
-file: acinclude.m4/check_tools.m4-end
----
-identifier: generate_check_tools_log_handle
-type: template
-condition: "'log_handle' in tools_features"
-file: acinclude.m4/check_tools.m4-log_handle
-placeholders:
-- library_name_suffix
----
-identifier: generate_check_tools_mount_tool
-type: template
-condition: "'mount_tool' in tools_features"
-file: acinclude.m4/check_tools.m4-mount_tool
-placeholders:
-- library_name_suffix
----
-identifier: generate_check_tools_start
-type: template
-file: acinclude.m4/check_tools.m4-start
-placeholders:
-- library_name_suffix
----
 identifier: generate_header
 type: template
 file: acinclude.m4/header.m4
@@ -48,4 +15,3 @@ type: group
 operations:
 - generate_header
 - generate_check_library
-- generate_check_tools

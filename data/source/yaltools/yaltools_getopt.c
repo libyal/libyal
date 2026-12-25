@@ -516,6 +516,7 @@ void ${tools_name}_getopt_usage_fprint(
 }
 
 /* Determines the getopt options string
+ * Returns 1 if successful or -1 on error
  */
 int ${tools_name}_getopt_get_options_string(
      const ${tools_name}_option_t *options,
