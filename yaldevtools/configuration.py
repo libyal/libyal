@@ -97,6 +97,7 @@ class ProjectConfiguration(BaseConfiguration):
       library_name_suffix (str): suffix of the name of the library.
       library_public_types (list[str]): types publicly exported by the library.
       library_tests (list[str]): library test names.
+      library_tests_with_data_input (list[str]): library test with data input names.
       library_tests_with_input (list[str]): library test with input names.
       mingw_build_dependencies (list[str]): MinGW build dependencies.
       mingw_dll_dependencies (list[str]): MinGW DLL dependencies.
@@ -165,6 +166,7 @@ class ProjectConfiguration(BaseConfiguration):
       test_data_repository (str): organization and name of the git repository to
           retrieve test data from.
       tests_authors (str): authors of the test files.
+      tests_data_files (list[str]): names of local test data files in tests/data.
       tests_example_filename1 (str): name of the first test example filename.
       tests_example_filename2 (str): name of the second test example filename.
       tests_export_tool_option_sets (list[str]): option sets used by the tests of
@@ -234,6 +236,7 @@ class ProjectConfiguration(BaseConfiguration):
         # TODO: determine public types based on include header.
         self.library_public_types = None
         self.library_tests = None
+        self.library_tests_with_data_input = None
         self.library_tests_with_input = None
 
         # Python module configuration.
@@ -299,6 +302,7 @@ class ProjectConfiguration(BaseConfiguration):
 
         # Tests configuration.
         self.tests_authors = None
+        self.tests_data_files = None
         self.tests_glob_per_profile = None
         self.tests_option_sets = None
         self.tests_options_per_profile = None
@@ -591,6 +595,9 @@ class ProjectConfiguration(BaseConfiguration):
         )
         self.library_tests = self._GetOptionalConfigValue(
             config_parser, "library", "tests", default_value=[]
+        )
+        self.library_tests_with_data_input = self._GetOptionalConfigValue(
+            config_parser, "library", "tests_with_data_input", default_value=[]
         )
         self.library_tests_with_input = self._GetOptionalConfigValue(
             config_parser, "library", "tests_with_input", default_value=[]
@@ -936,6 +943,9 @@ class ProjectConfiguration(BaseConfiguration):
         """
         self.tests_authors = self._GetOptionalConfigValue(
             config_parser, "tests", "authors", default_value=self.project_authors
+        )
+        self.tests_data_files = self._GetOptionalConfigValue(
+            config_parser, "tests", "data_files", default_value=[]
         )
         self.tests_glob_per_profile = self._GetOptionalConfigValue(
             config_parser, "tests", "glob_per_profile", default_value=[]

@@ -87,6 +87,39 @@ placeholders:
 - library_name_suffix
 - test_profile
 ---
+identifier: generate_run_tests_info_tool_with_data_input
+type: template
+condition: "tests_info_tool_profiles != [] and tests_data_files != ''"
+file: test_tools.at/run_tests_info_tool_with_data_input.at
+placeholders:
+- library_name_suffix
+- tests_data_files
+- tests_info_tool_options
+---
+identifier: generate_run_tests_export_tool_with_data_input
+type: template
+condition: "tests_export_tool_profiles != [] and tests_data_files != ''"
+file: test_tools.at/run_tests_export_tool_with_data_input.at
+placeholders:
+- library_name_suffix
+- tests_data_files
+---
+identifier: generate_run_tests_tool_options
+type: template
+condition: "tools_cli_test_names != ''"
+file: test_tools.at/run_tests_tool_options.at
+placeholders:
+- library_name_suffix
+- tools_cli_test_names
+---
+identifier: generate_run_tests_export_tool_options
+type: template
+condition: "tests_export_tool_profiles != [] and tests_first_data_file != '' and export_tool_has_log_and_target_options"
+file: test_tools.at/run_tests_export_tool_options.at
+placeholders:
+- library_name_suffix
+- tests_first_data_file
+---
 identifier: main
 type: group
 operations:
@@ -98,3 +131,7 @@ operations:
 - generate_run_tests_info_tool
 - generate_run_tests_verify_tool
 - generate_run_tests_export_tool
+- generate_run_tests_info_tool_with_data_input
+- generate_run_tests_export_tool_with_data_input
+- generate_run_tests_tool_options
+- generate_run_tests_export_tool_options

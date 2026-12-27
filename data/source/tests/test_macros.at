@@ -186,3 +186,38 @@ m4_define([RUN_TEST_BINARIES_WITH_INPUT],
       AT_CLEANUP])
     ])
   ])
+
+dnl Runs one or more test binaries with data input.
+dnl Arguments:
+dnl   skip_condition
+dnl   test_names
+dnl   test_data_files
+m4_define([RUN_TEST_BINARIES_WITH_DATA_INPUT],
+  [m4_ifblank([$$2], [m4_fatal([Missing test names])])
+
+  m4_foreach_w(
+    [test_data_file],
+    [$$3],
+    [m4_foreach_w(
+      [test_name],
+      [$$2],
+      [m4_define(
+        [test_binary],
+        [m4_expand(test_prefix[]_test_[]test_name)])dnl
+
+      AT_SETUP(test_binary with data input: 'test_data_file')
+
+      AT_SKIP_IF(
+        [test -n "$${]$$1[}"])
+
+      TEST_FILE=`ath_fn_resolve_test_file "$$abs_srcdir/data/test_data_file"`
+
+      AT_CHECK(
+        [ath_fn_run_test_binary test_binary "$${TEST_FILE}"],
+        [0],
+        [ignore],
+        [ignore])
+
+      AT_CLEANUP])
+    ])
+  ])

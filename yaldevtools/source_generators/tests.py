@@ -700,6 +700,9 @@ class TestSourceFileGenerator(interface.SourceFileGenerator):
         ]
         extra_dist.extend([f"{name:}.at" for name in check_autotests])
 
+        for test_data_file in project_configuration.tests_data_files or []:
+            extra_dist.append(f"data/{test_data_file:s}")
+
         if project_configuration.HasPythonModule():
             extra_dist.append("test_python_module.at")
         if check_python_scripts:
@@ -3522,13 +3525,49 @@ class TestSourceFileGenerator(interface.SourceFileGenerator):
         tools_test_profiles.extend(project_configuration.tests_info_tool_profiles)
         tools_test_profiles.extend(project_configuration.tests_verify_tool_profiles)
 
+        tools_cli_test_names = []
+        if tools_test_profiles:
+            if project_configuration.tests_info_tool_profiles:
+                tools_cli_test_names.append(
+                    f"{project_configuration.library_name_suffix:s}info"
+                )
+            if project_configuration.tests_export_tool_profiles:
+                tools_cli_test_names.append(
+                    f"{project_configuration.library_name_suffix:s}export"
+                )
+            if project_configuration.tests_verify_tool_profiles:
+                tools_cli_test_names.append(
+                    f"{project_configuration.library_name_suffix:s}verify"
+                )
+
+        export_tool_has_log_and_target_options = False
+        if project_configuration.HasExportTool():
+            export_tool_name = f"{project_configuration.library_name_suffix:s}export"
+            export_tool_option_ids = {
+                option.identifier
+                for option in self._GetExportToolOptions(
+                    project_configuration, export_tool_name
+                )
+            }
+            export_tool_has_log_and_target_options = (
+                "l" in export_tool_option_ids and "t" in export_tool_option_ids
+            )
+
+        tests_data_files = project_configuration.tests_data_files or []
+
         template_mappings = super()._GetTemplateMappings(project_configuration)
 
+        template_mappings["export_tool_has_log_and_target_options"] = (
+            export_tool_has_log_and_target_options
+        )
         template_mappings["library_name_suffix"] = (
             project_configuration.library_name_suffix
         )
         template_mappings["library_tests"] = " ".join(
             project_configuration.library_tests
+        )
+        template_mappings["library_tests_with_data_input"] = " ".join(
+            project_configuration.library_tests_with_data_input or []
         )
         template_mappings["library_tests_with_input"] = " ".join(
             project_configuration.library_tests_with_input
@@ -3550,6 +3589,10 @@ class TestSourceFileGenerator(interface.SourceFileGenerator):
         )
         template_mappings["shared_libs"] = " ".join(shared_libs)
 
+        template_mappings["tests_data_files"] = " ".join(tests_data_files)
+        template_mappings["tests_first_data_file"] = (
+            tests_data_files[0] if tests_data_files else ""
+        )
         template_mappings["tests_export_tool_option_sets_ps1"] = " ".join(
             project_configuration.tests_export_tool_option_sets
         )
@@ -3590,6 +3633,7 @@ class TestSourceFileGenerator(interface.SourceFileGenerator):
         template_mappings["tests_verify_tool_profiles_ps1"] = ", ".join(
             project_configuration.tests_verify_tool_profiles
         )
+        template_mappings["tools_cli_test_names"] = " ".join(tools_cli_test_names)
         template_mappings["tools_names"] = project_configuration.tools_names
 
         template_mappings["tools_tests"] = " ".join(

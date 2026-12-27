@@ -1,0 +1,20 @@
+
+dnl Runs the ${library_name_suffix}export binary against the test data files.
+m4_foreach_w(
+  [test_data_file],
+  [${tests_data_files}],
+  [AT_SETUP([${library_name_suffix}export with data input: 'test_data_file'])
+
+  AT_SKIP_IF(
+    [test -n "$${SKIP_TOOLS_TESTS}" || test -n "$${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+  TEST_FILE=`ath_fn_resolve_test_file "$$abs_srcdir/data/test_data_file"`
+
+  dnl The export output directory is created in the test working directory.
+  AT_CHECK(
+    [rm -rf "test_data_file.export"; ath_fn_run_${library_name_suffix}tools_binary ${library_name_suffix}export "$${TEST_FILE}" > /dev/null 2> /dev/null; status=$$?; rm -rf "test_data_file.export"; exit $${status}],
+    [0],
+    [ignore],
+    [ignore])
+
+  AT_CLEANUP])

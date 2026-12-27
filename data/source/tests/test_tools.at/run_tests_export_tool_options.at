@@ -1,0 +1,17 @@
+
+dnl Tests the ${library_name_suffix}export log and target path options.
+AT_SETUP([${library_name_suffix}export with log and target options])
+
+AT_SKIP_IF(
+  [test -n "$${SKIP_TOOLS_TESTS}" || test -n "$${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+TEST_FILE=`ath_fn_resolve_test_file "$$abs_srcdir/data/${tests_first_data_file}"`
+
+dnl The export output directory and log file are created in the test working directory.
+AT_CHECK(
+  [rm -rf "tmp_${library_name_suffix}_test_tools_target.export" "tmp_${library_name_suffix}_test_tools.log"; ath_fn_run_${library_name_suffix}tools_binary ${library_name_suffix}export -l "tmp_${library_name_suffix}_test_tools.log" -t "tmp_${library_name_suffix}_test_tools_target" "$${TEST_FILE}" > /dev/null 2> /dev/null; status=$$?; rm -rf "tmp_${library_name_suffix}_test_tools_target.export" "tmp_${library_name_suffix}_test_tools.log"; exit $${status}],
+  [0],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP

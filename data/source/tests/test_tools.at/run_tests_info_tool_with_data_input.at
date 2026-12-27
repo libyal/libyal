@@ -1,0 +1,19 @@
+
+dnl Runs the ${library_name_suffix}info binary against the test data files.
+m4_foreach_w(
+  [test_data_file],
+  [${tests_data_files}],
+  [AT_SETUP([${library_name_suffix}info with data input: 'test_data_file'])
+
+  AT_SKIP_IF(
+    [test -n "$${SKIP_TOOLS_TESTS}" || test -n "$${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+  TEST_FILE=`ath_fn_resolve_test_file "$$abs_srcdir/data/test_data_file"`
+
+  AT_CHECK(
+    [ath_fn_run_${library_name_suffix}tools_binary m4_normalize([${library_name_suffix}info ${tests_info_tool_options}]) "$${TEST_FILE}" > /dev/null 2> /dev/null],
+    [0],
+    [ignore],
+    [ignore])
+
+  AT_CLEANUP])

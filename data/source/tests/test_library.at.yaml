@@ -25,6 +25,14 @@ placeholders:
 - library_name
 - library_tests_with_input
 ---
+identifier: generate_run_tests_with_data_input
+type: template
+condition: "library_tests_with_data_input != '' and tests_data_files != ''"
+file: test_library.at/run_tests_with_data_input.at
+placeholders:
+- library_tests_with_data_input
+- tests_data_files
+---
 identifier: main
 type: group
 operations:
@@ -32,3 +40,4 @@ operations:
 - generate_include_test_inputs
 - generate_run_tests
 - generate_run_tests_with_input
+- generate_run_tests_with_data_input

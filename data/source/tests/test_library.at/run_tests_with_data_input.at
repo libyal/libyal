@@ -1,0 +1,5 @@
+
+RUN_TEST_BINARIES_WITH_DATA_INPUT(
+  [SKIP_LIBRARY_TESTS],
+  [${library_tests_with_data_input}],
+  [${tests_data_files}])
