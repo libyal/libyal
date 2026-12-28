@@ -48,6 +48,8 @@ int ${library_name_suffix}_test_tools_output_initialize(
 	libcerror_error_t *error = NULL;
 	int result               = 0;
 
+	/* Test regular cases
+	 */
 	result = ${library_name_suffix}tools_output_initialize(
 	          _IONBF,
 	          &error );
@@ -61,6 +63,24 @@ int ${library_name_suffix}_test_tools_output_initialize(
 	 "error",
 	 error );
 
+	/* Test error cases
+	 */
+	result = ${library_name_suffix}tools_output_initialize(
+	          -1,
+	          &error );
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	return( 1 );
 
 on_error:
@@ -68,6 +88,138 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the ${library_name_suffix}tools_output_copyright_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int ${library_name_suffix}_test_tools_output_copyright_fprint(
+     void )
+{
+	FILE *stream = NULL;
+
+	/* Test error cases
+	 */
+	${library_name_suffix}tools_output_copyright_fprint(
+	 NULL );
+
+	/* Test regular cases
+	 */
+	stream = tmpfile();
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	${library_name_suffix}tools_output_copyright_fprint(
+	 stream );
+
+	fclose(
+	 stream );
+
+	stream = NULL;
+
+	return( 1 );
+
+on_error:
+	if( stream != NULL )
+	{
+		fclose(
+		 stream );
+	}
+	return( 0 );
+}
+
+/* Tests the ${library_name_suffix}tools_output_version_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int ${library_name_suffix}_test_tools_output_version_fprint(
+     void )
+{
+	FILE *stream = NULL;
+
+	/* Test error cases
+	 */
+	${library_name_suffix}tools_output_version_fprint(
+	 NULL,
+	 "test" );
+
+	/* Test regular cases
+	 */
+	stream = tmpfile();
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	${library_name_suffix}tools_output_version_fprint(
+	 stream,
+	 NULL );
+
+	${library_name_suffix}tools_output_version_fprint(
+	 stream,
+	 "test" );
+
+	fclose(
+	 stream );
+
+	stream = NULL;
+
+	return( 1 );
+
+on_error:
+	if( stream != NULL )
+	{
+		fclose(
+		 stream );
+	}
+	return( 0 );
+}
+
+/* Tests the ${library_name_suffix}tools_output_version_detailed_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int ${library_name_suffix}_test_tools_output_version_detailed_fprint(
+     void )
+{
+	FILE *stream = NULL;
+
+	/* Test error cases
+	 */
+	${library_name_suffix}tools_output_version_detailed_fprint(
+	 NULL,
+	 "test" );
+
+	/* Test regular cases
+	 */
+	stream = tmpfile();
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	${library_name_suffix}tools_output_version_detailed_fprint(
+	 stream,
+	 NULL );
+
+	${library_name_suffix}tools_output_version_detailed_fprint(
+	 stream,
+	 "test" );
+
+	fclose(
+	 stream );
+
+	stream = NULL;
+
+	return( 1 );
+
+on_error:
+	if( stream != NULL )
+	{
+		fclose(
+		 stream );
 	}
 	return( 0 );
 }
@@ -89,13 +241,19 @@ int main(
 
 	${library_name_suffix:upper_case}_TEST_RUN(
 	 "${library_name_suffix}tools_output_initialize",
-	 ${library_name_suffix}_test_tools_output_initialize )
+	 ${library_name_suffix}_test_tools_output_initialize );
 
-	/* TODO add tests for ${library_name_suffix}tools_output_copyright_fprint */
+	${library_name_suffix:upper_case}_TEST_RUN(
+	 "${library_name_suffix}tools_output_copyright_fprint",
+	 ${library_name_suffix}_test_tools_output_copyright_fprint );
 
-	/* TODO add tests for ${library_name_suffix}tools_output_version_fprint */
+	${library_name_suffix:upper_case}_TEST_RUN(
+	 "${library_name_suffix}tools_output_version_fprint",
+	 ${library_name_suffix}_test_tools_output_version_fprint );
 
-	/* TODO add tests for ${library_name_suffix}tools_output_version_detailed_fprint */
+	${library_name_suffix:upper_case}_TEST_RUN(
+	 "${library_name_suffix}tools_output_version_detailed_fprint",
+	 ${library_name_suffix}_test_tools_output_version_detailed_fprint );
 
 	return( EXIT_SUCCESS );
 

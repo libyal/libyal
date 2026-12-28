@@ -205,3 +205,44 @@ m4_define([RUN_TEST_${library_name_suffix:upper_case}TOOL_AND_COMPARE_STDOUT],
 
     AT_CLEANUP])
   ])
+
+dnl Runs a ${library_name_suffix}tool with the given options and checks only the exit status
+dnl Arguments:
+dnl   tool_name
+dnl   test_profile
+dnl   options
+dnl   expected exit status
+dnl   test_inputs
+m4_define([RUN_TEST_${library_name_suffix:upper_case}TOOL_ONLY_STATUS],
+  [m4_foreach_w(
+    [test_input],
+    [$$5],
+    [m4_define([test_file], [_strip(get_test_input_value([test_input], 3))])
+
+    m4_define([sanitized_test_file],
+      [m4_translit([test_file], [[],[],[]"'`\], [______])])
+
+    m4_ifblank(
+      [$$3],
+      [m4_define(
+        [test_description],
+        [$$1 with input: 'sanitized_test_file' and exit status: $$4])],
+      [m4_define(
+        [test_description],
+        [$$1 with options: $$3 and input: 'sanitized_test_file' and exit status: $$4])])
+
+    AT_SETUP(test_description)
+
+    AT_SKIP_IF(
+      [test -n "$${SKIP_TOOLS_TESTS}" || test -n "$${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+    TEST_FILE=`ath_fn_resolve_test_file "$$abs_srcdir/input/test_file"`
+
+    AT_CHECK(
+      [ath_fn_run_${library_name_suffix}tools_binary $$1 $$3 "$${TEST_FILE}" > /dev/null 2> /dev/null],
+      [$$4],
+      [ignore],
+      [ignore])
+
+    AT_CLEANUP])
+  ])

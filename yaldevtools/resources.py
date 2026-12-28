@@ -90,3 +90,32 @@ class ToolOption:
         other_key = (ord(other.identifier.lower()), other.identifier.isupper())
 
         return self_key < other_key
+
+
+class ToolOptionTest:
+    """Tool option test.
+
+    Attributes:
+      exit_status (int): expected exit status.
+      options (str): command line options.
+      test_inputs (str): name of the autotest test inputs variable.
+      test_profile (str): name of the test profile.
+      tool_name (str): name of the tool.
+    """
+
+    def __init__(self, tool_name, test_profile, options, exit_status, test_inputs):
+        """Initializes a tool option test.
+
+        Args:
+          tool_name (str): name of the tool.
+          test_profile (str): name of the test profile.
+          options (str): command line options.
+          exit_status (int): expected exit status.
+          test_inputs (str): name of the autotest test inputs variable.
+        """
+        super().__init__()
+        self.exit_status = exit_status
+        self.options = options
+        self.test_inputs = test_inputs
+        self.test_profile = test_profile
+        self.tool_name = tool_name

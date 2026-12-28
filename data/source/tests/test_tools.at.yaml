@@ -120,6 +120,20 @@ placeholders:
 - library_name_suffix
 - tests_first_data_file
 ---
+identifier: generate_run_tests_tool_option_status
+type: sequence
+input: tools_option_tests
+placeholder: tool_option_test
+operations:
+- generate_run_tests_tool_option_status_entry
+---
+identifier: generate_run_tests_tool_option_status_entry
+type: template
+file: test_tools.at/run_tests_tool_option_status.at
+placeholders:
+- library_name_suffix
+- tool_option_test
+---
 identifier: main
 type: group
 operations:
@@ -135,3 +149,4 @@ operations:
 - generate_run_tests_export_tool_with_data_input
 - generate_run_tests_tool_options
 - generate_run_tests_export_tool_options
+- generate_run_tests_tool_option_status

@@ -1,0 +1,7 @@
+
+RUN_TEST_${library_name_suffix:upper_case}TOOL_ONLY_STATUS(
+  [${tool_option_test.tool_name}],
+  [${tool_option_test.test_profile}],
+  [${tool_option_test.options}],
+  [${tool_option_test.exit_status}],
+  ${tool_option_test.test_inputs})

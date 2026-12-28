@@ -886,7 +886,9 @@ class TestSourceFile:
           project_configuration (ProjectConfiguration): project configuration.
           source_file_object (file): source file-like object.
         """
-        test_function_prefix = "int {project_configuration.library_name_suffix:s}_test_"
+        test_function_prefix = (
+            f"int {project_configuration.library_name_suffix:s}_test_"
+        )
         in_comment = False
         in_function = False
 

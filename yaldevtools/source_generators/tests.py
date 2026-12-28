@@ -2,8 +2,10 @@
 
 import logging
 import os
+import re
 import stat
 
+from yaldevtools import resources
 from yaldevtools import source_file
 from yaldevtools.source_generators import interface
 
@@ -256,6 +258,233 @@ class TestSourceFileGenerator(interface.SourceFileGenerator):
 
         output_data = "\n".join(existing_test_function)
         output_writer.WriteFile(output_filename, output_data, access_mode=access_mode)
+        return True
+
+    def _GetInfoHandleSignatures(self, project_configuration):
+        """Retrieves info_handle function signatures and argument counts.
+
+        Args:
+          project_configuration (ProjectConfiguration): project configuration.
+
+        Returns:
+          dict[str, int]: argument counts per info_handle function name.
+        """
+        header_path = None
+        if (
+            self._projects_directory
+            and project_configuration.library_name
+            and project_configuration.tools_directory
+        ):
+            header_path = os.path.join(
+                self._projects_directory,
+                project_configuration.library_name,
+                project_configuration.tools_directory,
+                "info_handle.h",
+            )
+
+        if header_path and os.path.exists(header_path):
+            with open(header_path, "r", encoding="utf8") as file_object:
+                header_text = file_object.read()
+
+            signatures = {}
+            for match in re.finditer(
+                r"^int\s+(info_handle_\w+)\s*\(([^;]*?)\)\s*;",
+                header_text,
+                re.MULTILINE | re.DOTALL,
+            ):
+                arguments = [
+                    argument.strip()
+                    for argument in match.group(2).split(",")
+                    if argument.strip()
+                ]
+                signatures[match.group(1)] = len(arguments)
+
+            if signatures:
+                return signatures
+
+        signatures = {
+            "info_handle_initialize": 2,
+            "info_handle_free": 2,
+            "info_handle_signal_abort": 2,
+            "info_handle_open": 3,
+            "info_handle_close": 2,
+        }
+        if project_configuration.HasInfoToolFeatureCodepage():
+            signatures["info_handle_set_ascii_codepage"] = 3
+
+        return signatures
+
+    def _GenerateToolsInfoHandleTests(
+        self,
+        project_configuration,
+        template_mappings,
+        output_writer,
+        output_filename=None,
+    ):
+        """Generates a tools info_handle tests source file.
+
+        Args:
+          project_configuration (ProjectConfiguration): project configuration.
+          template_mappings (dict[str, str]): template mappings, where the key
+              maps to the name of a template variable.
+          output_writer (OutputWriter): output writer.
+          output_filename (Optional[str]): path of the output file.
+
+        Returns:
+          bool: True if the file was generated, False if skipped.
+        """
+        library_name_suffix = project_configuration.library_name_suffix
+        if not output_filename:
+            output_filename = os.path.join(
+                "tests", f"{library_name_suffix:s}_test_tools_info_handle.c"
+            )
+
+        signatures = self._GetInfoHandleSignatures(project_configuration)
+
+        initialize_template = (
+            "initialize-with_option.c"
+            if signatures.get("info_handle_initialize", 2) == 3
+            else "initialize.c"
+        )
+        test_entries = [
+            (
+                "info_handle_initialize",
+                f"{library_name_suffix:s}_test_tools_info_handle_initialize",
+                initialize_template,
+            ),
+            (
+                "info_handle_free",
+                f"{library_name_suffix:s}_test_tools_info_handle_free",
+                "free.c",
+            ),
+        ]
+        if "info_handle_signal_abort" in signatures:
+            test_entries.append(
+                (
+                    "info_handle_signal_abort",
+                    f"{library_name_suffix:s}_test_tools_info_handle_signal_abort",
+                    "signal_abort.c",
+                )
+            )
+        if "info_handle_set_ascii_codepage" in signatures:
+            test_entries.append(
+                (
+                    "info_handle_set_ascii_codepage",
+                    (
+                        f"{library_name_suffix:s}_test_tools_info_handle_"
+                        "set_ascii_codepage"
+                    ),
+                    "set_ascii_codepage.c",
+                )
+            )
+
+        open_function = None
+        if "info_handle_open_input" in signatures:
+            open_function = "info_handle_open_input"
+        elif "info_handle_open" in signatures:
+            open_function = "info_handle_open"
+
+        if open_function:
+            open_template = (
+                "open-multi_source.c" if signatures[open_function] == 4 else "open.c"
+            )
+            test_entries.append(
+                (
+                    open_function,
+                    f"{library_name_suffix:s}_test_tools_{open_function:s}",
+                    open_template,
+                )
+            )
+
+        close_function = None
+        if "info_handle_close_input" in signatures:
+            close_function = "info_handle_close_input"
+        elif "info_handle_close" in signatures:
+            close_function = "info_handle_close"
+
+        if close_function:
+            test_entries.append(
+                (
+                    close_function,
+                    f"{library_name_suffix:s}_test_tools_{close_function:s}",
+                    "close.c",
+                )
+            )
+
+        test_source_file = None
+        if os.path.exists(output_filename):
+            test_source_file = source_file.TestSourceFile(output_filename)
+            try:
+                test_source_file.Read(project_configuration)
+            except OSError:
+                logging.warning(
+                    f"Unable to read test source file: {test_source_file.path:s}"
+                )
+                return False
+
+            standard_test_names = {entry[1] for entry in test_entries}
+            custom_test_names = set(test_source_file.functions) - standard_test_names
+            if custom_test_names:
+                logging.info(
+                    f"Preserving custom tools info_handle tests in: {output_filename:s}"
+                )
+                return False
+
+        templates_path = os.path.join(
+            self._templates_path, "yal_test_tools_info_handle"
+        )
+        if open_function:
+            template_mappings["info_handle_open_function"] = open_function
+        if close_function:
+            template_mappings["info_handle_close_function"] = close_function
+
+        template_filename = os.path.join(templates_path, "header.c")
+        self._GenerateSection(template_filename, template_mappings, output_filename)
+
+        library_name_suffix_upper = library_name_suffix.upper()
+        tests_to_run_lines = []
+        for function_name, test_function_name, template_name in test_entries:
+            if not (
+                output_writer
+                and self._GenerateExistingFunction(
+                    test_function_name,
+                    test_source_file,
+                    output_writer,
+                    output_filename,
+                    access_mode="a",
+                )
+            ):
+                template_filename = os.path.join(templates_path, template_name)
+                self._GenerateSection(
+                    template_filename,
+                    template_mappings,
+                    output_filename,
+                    access_mode="a",
+                )
+
+            if tests_to_run_lines:
+                tests_to_run_lines.append("")
+
+            tests_to_run_lines.extend(
+                [
+                    f"\t{library_name_suffix_upper:s}_TEST_RUN(",
+                    f'\t "{function_name:s}",',
+                    f"\t {test_function_name:s} );",
+                ]
+            )
+
+        template_mappings["tests_to_run"] = "\n".join(tests_to_run_lines)
+        template_filename = os.path.join(templates_path, "main.c")
+        self._GenerateSection(
+            template_filename, template_mappings, output_filename, access_mode="a"
+        )
+        del template_mappings["tests_to_run"]
+        if open_function:
+            del template_mappings["info_handle_open_function"]
+        if close_function:
+            del template_mappings["info_handle_close_function"]
+
+        self._SortIncludeHeaders(project_configuration, output_filename)
         return True
 
     def _GenerateTestFunctions(
@@ -3540,6 +3769,7 @@ class TestSourceFileGenerator(interface.SourceFileGenerator):
                     f"{project_configuration.library_name_suffix:s}verify"
                 )
 
+        export_tool_option_ids = set()
         export_tool_has_log_and_target_options = False
         if project_configuration.HasExportTool():
             export_tool_name = f"{project_configuration.library_name_suffix:s}export"
@@ -3554,6 +3784,11 @@ class TestSourceFileGenerator(interface.SourceFileGenerator):
             )
 
         tests_data_files = project_configuration.tests_data_files or []
+        tools_option_tests = self._GetToolsOptionTests(
+            project_configuration,
+            export_tool_option_ids,
+            bool(tests_data_files and export_tool_has_log_and_target_options),
+        )
 
         template_mappings = super()._GetTemplateMappings(project_configuration)
 
@@ -3635,6 +3870,7 @@ class TestSourceFileGenerator(interface.SourceFileGenerator):
         )
         template_mappings["tools_cli_test_names"] = " ".join(tools_cli_test_names)
         template_mappings["tools_names"] = project_configuration.tools_names
+        template_mappings["tools_option_tests"] = tools_option_tests
 
         template_mappings["tools_tests"] = " ".join(
             sorted(project_configuration.tools_tests)
@@ -3745,6 +3981,148 @@ class TestSourceFileGenerator(interface.SourceFileGenerator):
             test_options.append(("o", "offset"))
 
         return test_options
+
+    def _GetToolsOptionTests(
+        self,
+        project_configuration,
+        export_tool_option_ids,
+        has_export_log_and_target_data_test,
+    ):
+        """Retrieves the tool CLI option status tests.
+
+        Args:
+          project_configuration (ProjectConfiguration): project configuration.
+          export_tool_option_ids (set[str]): option identifiers supported by the
+              export tool.
+          has_export_log_and_target_data_test (bool): True if the export tool
+              log and target options are already tested with local data files.
+
+        Returns:
+          list[ToolOptionTest]: tool CLI option tests.
+        """
+        library_name_suffix = project_configuration.library_name_suffix
+        tools_option_tests = []
+
+        if project_configuration.tests_info_tool_profiles:
+            info_tool_name = f"{library_name_suffix:s}info"
+            info_profile = project_configuration.tests_info_tool_profiles[0]
+            info_inputs = f"test_inputs_{info_profile:s}"
+            base_options = (project_configuration.tests_info_tool_options or "").strip()
+
+            verbose_options = f"{base_options:s} -v" if base_options else "-v"
+            tools_option_tests.append(
+                resources.ToolOptionTest(
+                    info_tool_name, info_profile, verbose_options, 0, info_inputs
+                )
+            )
+            if project_configuration.HasInfoToolFeatureCodepage():
+                valid_cp_options = (
+                    f"{base_options:s} -c windows-1252"
+                    if base_options
+                    else "-c windows-1252"
+                )
+                invalid_cp_options = (
+                    f"{base_options:s} -c invalid-codepage"
+                    if base_options
+                    else "-c invalid-codepage"
+                )
+                tools_option_tests.append(
+                    resources.ToolOptionTest(
+                        info_tool_name, info_profile, valid_cp_options, 0, info_inputs
+                    )
+                )
+                tools_option_tests.append(
+                    resources.ToolOptionTest(
+                        info_tool_name,
+                        info_profile,
+                        invalid_cp_options,
+                        1,
+                        info_inputs,
+                    )
+                )
+
+            for options, exit_status in (
+                project_configuration.tests_info_tool_option_tests or []
+            ):
+                tools_option_tests.append(
+                    resources.ToolOptionTest(
+                        info_tool_name,
+                        info_profile,
+                        options,
+                        exit_status,
+                        info_inputs,
+                    )
+                )
+
+        if project_configuration.tests_export_tool_profiles:
+            export_tool_name = f"{library_name_suffix:s}export"
+            export_profile = project_configuration.tests_export_tool_profiles[0]
+            export_inputs = f"test_inputs_{export_profile:s}"
+
+            tools_option_tests.append(
+                resources.ToolOptionTest(
+                    export_tool_name, export_profile, "-v", 0, export_inputs
+                )
+            )
+            if project_configuration.HasExportToolFeatureCodepage():
+                tools_option_tests.append(
+                    resources.ToolOptionTest(
+                        export_tool_name,
+                        export_profile,
+                        "-c windows-1252",
+                        0,
+                        export_inputs,
+                    )
+                )
+                tools_option_tests.append(
+                    resources.ToolOptionTest(
+                        export_tool_name,
+                        export_profile,
+                        "-c invalid-codepage",
+                        1,
+                        export_inputs,
+                    )
+                )
+
+            if (
+                "l" in export_tool_option_ids
+                and not has_export_log_and_target_data_test
+            ):
+                tools_option_tests.append(
+                    resources.ToolOptionTest(
+                        export_tool_name,
+                        export_profile,
+                        f"-l tmp_{library_name_suffix:s}_test_tools.log",
+                        0,
+                        export_inputs,
+                    )
+                )
+
+            for options, exit_status in (
+                project_configuration.tests_export_tool_option_tests or []
+            ):
+                tools_option_tests.append(
+                    resources.ToolOptionTest(
+                        export_tool_name,
+                        export_profile,
+                        options,
+                        exit_status,
+                        export_inputs,
+                    )
+                )
+
+        if project_configuration.tests_verify_tool_profiles:
+            verify_tool_name = f"{library_name_suffix:s}verify"
+            verify_profile = project_configuration.tests_verify_tool_profiles[0]
+            verify_inputs = f"test_inputs_{verify_profile:s}"
+
+            tools_option_tests.append(
+                resources.ToolOptionTest(
+                    verify_tool_name, verify_profile, "-v", 0, verify_inputs
+                )
+            )
+
+        return tools_option_tests
 
     def _GetTypeSizeName(self, project_configuration, type_name):
         """Retrieves the test size name.
@@ -4219,6 +4597,15 @@ class TestSourceFileGenerator(interface.SourceFileGenerator):
                 internal_types_with_bfio.append(type_name)
 
         # TODO: generate tests for internal functions
+
+        if project_configuration.HasInfoTool() and "info_handle" in (
+            project_configuration.tools_tests or []
+        ):
+            self._GenerateToolsInfoHandleTests(
+                project_configuration,
+                template_mappings,
+                output_writer,
+            )
 
         with_input = bool(api_types_with_open)
 

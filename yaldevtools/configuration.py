@@ -171,6 +171,8 @@ class ProjectConfiguration(BaseConfiguration):
       tests_example_filename2 (str): name of the second test example filename.
       tests_export_tool_option_sets (list[str]): option sets used by the tests of
           the export tool.
+      tests_export_tool_option_tests (list[list[object]]): option and expected
+          exit status pairs tested for the export tool.
       tests_export_tool_output (str): output of the export tool, such as "files" or
           "stdout". The default is "stdout".
       tests_export_tool_profiles (list[str]): command line options profiles used
@@ -179,6 +181,8 @@ class ProjectConfiguration(BaseConfiguration):
           such as "-q" or "-u".
       tests_info_tool_option_sets (list[str]): option sets used by the tests of
           the info tool.
+      tests_info_tool_option_tests (list[list[object]]): option and expected
+          exit status pairs tested for the info tool.
       tests_info_tool_profiles (list[str]): command line options profiles used by
           the tests of the info tool.
       tests_glob_per_profile (list[str]): input files globs used by the tests, per
@@ -308,10 +312,12 @@ class ProjectConfiguration(BaseConfiguration):
         self.tests_options_per_profile = None
         self.tests_profiles = None
         self.tests_export_tool_option_sets = None
+        self.tests_export_tool_option_tests = None
         self.tests_export_tool_output = None
         self.tests_export_tool_profiles = None
         self.tests_info_tool_options = None
         self.tests_info_tool_option_sets = None
+        self.tests_info_tool_option_tests = None
         self.tests_info_tool_profiles = None
         self.tests_verify_tool_option_sets = None
         self.tests_verify_tool_profiles = None
@@ -962,6 +968,9 @@ class ProjectConfiguration(BaseConfiguration):
         self.tests_export_tool_option_sets = self._GetOptionalConfigValue(
             config_parser, "tests", "export_tool_option_sets", default_value=[]
         )
+        self.tests_export_tool_option_tests = self._GetOptionalConfigValue(
+            config_parser, "tests", "export_tool_option_tests", default_value=[]
+        )
         self.tests_export_tool_output = self._GetOptionalConfigValue(
             config_parser, "tests", "export_tool_output", default_value="stdout"
         )
@@ -975,6 +984,9 @@ class ProjectConfiguration(BaseConfiguration):
         )
         self.tests_info_tool_option_sets = self._GetOptionalConfigValue(
             config_parser, "tests", "info_tool_option_sets", default_value=[]
+        )
+        self.tests_info_tool_option_tests = self._GetOptionalConfigValue(
+            config_parser, "tests", "info_tool_option_tests", default_value=[]
         )
         self.tests_info_tool_profiles = self._GetOptionalConfigValue(
             config_parser, "tests", "info_tool_profiles", default_value=[]
