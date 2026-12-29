@@ -165,7 +165,7 @@ class FunctionPrototype:
                     additional_length += 1
 
                 if line_length + additional_length > maximum_length:
-                    string_parts.append(f" \\\n")
+                    string_parts.append(" \\\n")
                     line_length = 0
                 else:
                     string_parts.append(" ")

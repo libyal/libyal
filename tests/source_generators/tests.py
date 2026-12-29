@@ -97,6 +97,23 @@ class TestSourceFileGeneratorTest(test_lib.BaseTestCase):
             self.assertIn("[file support corrupted_input]", test_library_content)
             self.assertIn("[file.1 file.2]", test_library_content)
 
+            test_macros_path = os.path.join(temp_directory, "test_macros.at")
+            # pylint: disable=protected-access
+            generator._GenerateSectionsFromOperationsFile(
+                "test_macros.at.yaml",
+                "main",
+                project_configuration,
+                template_mappings,
+                test_macros_path,
+            )
+            with open(test_macros_path, "r", encoding="utf8") as file_object:
+                test_macros_content = file_object.read()
+
+            self.assertIn("m4_define([RUN_TEST_BINARIES],", test_macros_content)
+            self.assertIn(
+                "m4_define([RUN_TEST_BINARIES_WITH_DATA_INPUT],", test_macros_content
+            )
+
             test_tools_path = os.path.join(temp_directory, "test_tools.at")
             # pylint: disable=protected-access
             generator._GenerateSectionsFromOperationsFile(
@@ -149,6 +166,21 @@ class TestSourceFileGeneratorTest(test_lib.BaseTestCase):
                 test_library_content = file_object.read()
 
             self.assertNotIn("RUN_TEST_BINARIES_WITH_DATA_INPUT", test_library_content)
+
+            test_macros_path = os.path.join(temp_directory, "test_macros.at")
+            # pylint: disable=protected-access
+            generator._GenerateSectionsFromOperationsFile(
+                "test_macros.at.yaml",
+                "main",
+                project_configuration,
+                template_mappings,
+                test_macros_path,
+            )
+            with open(test_macros_path, "r", encoding="utf8") as file_object:
+                test_macros_content = file_object.read()
+
+            self.assertIn("m4_define([RUN_TEST_BINARIES],", test_macros_content)
+            self.assertNotIn("RUN_TEST_BINARIES_WITH_DATA_INPUT", test_macros_content)
 
             test_tools_path = os.path.join(temp_directory, "test_tools.at")
             # pylint: disable=protected-access

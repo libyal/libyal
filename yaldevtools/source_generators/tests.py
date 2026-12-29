@@ -3487,7 +3487,10 @@ class TestSourceFileGenerator(interface.SourceFileGenerator):
 
                     else:
                         test_to_run_mappings = [
-                            f"{indentation:s}{library_name_suffix:s}_TEST_RUN_WITH_ARGS(",
+                            (
+                                f"{indentation:s}{library_name_suffix:s}"
+                                "_TEST_RUN_WITH_ARGS("
+                            ),
                             f'{indentation:s} "{function_name:s}",',
                             f"{indentation:s} {test_function_name:s},",
                             f"{indentation:s} source",
@@ -3697,7 +3700,7 @@ class TestSourceFileGenerator(interface.SourceFileGenerator):
 
         return types, functions
 
-    # pylint: disable=arguments-differ
+    # pylint: disable=arguments-differ,arguments-renamed
     def _GetTemplateMappings(
         self,
         project_configuration,
@@ -4623,6 +4626,13 @@ class TestSourceFileGenerator(interface.SourceFileGenerator):
             project_configuration,
             template_mappings,
             os.path.join("tests", "atlocal.in"),
+        )
+        self._GenerateSectionsFromOperationsFile(
+            "test_macros.at.yaml",
+            "main",
+            project_configuration,
+            template_mappings,
+            os.path.join("tests", "test_macros.at"),
         )
         test_suites = ["library", "manpages"]
         if project_configuration.HasPythonModule():

@@ -1,9 +1,7 @@
 """The source file generator for man page files."""
 
 import difflib
-import logging
 import os
-import re
 import shutil
 import textwrap
 import time
@@ -11,6 +9,7 @@ import time
 from yaldevtools.source_generators import interface
 
 
+# pylint: disable=abstract-method
 class BaseManPageGenerator(interface.SourceFileGenerator):
     """Man page file generator."""
 
@@ -340,8 +339,8 @@ class ExportToolManPageGenerator(BaseManPageGenerator):
         self._GenerateSection(
             template_filename, template_mappings, output_filename, access_mode="a"
         )
-        with open(backup_filename) as input_file_object:
-            with open(output_filename, "a") as output_file_object:
+        with open(backup_filename, "r", encoding="utf8") as input_file_object:
+            with open(output_filename, "a", encoding="utf8") as output_file_object:
                 in_examples = False
                 for line in input_file_object.readlines():
                     if line.startswith(".Sh DIAGNOSTICS"):
@@ -484,8 +483,8 @@ class InfoToolManPageGenerator(BaseManPageGenerator):
         self._GenerateSection(
             template_filename, template_mappings, output_filename, access_mode="a"
         )
-        with open(backup_filename) as input_file_object:
-            with open(output_filename, "a") as output_file_object:
+        with open(backup_filename, "r", encoding="utf8") as input_file_object:
+            with open(output_filename, "a", encoding="utf8") as output_file_object:
                 in_examples = False
                 for line in input_file_object.readlines():
                     if line.startswith(".Sh DIAGNOSTICS"):
@@ -767,8 +766,8 @@ class VerifyToolManPageGenerator(BaseManPageGenerator):
         self._GenerateSection(
             template_filename, template_mappings, output_filename, access_mode="a"
         )
-        with open(backup_filename) as input_file_object:
-            with open(output_filename, "a") as output_file_object:
+        with open(backup_filename, "r", encoding="utf8") as input_file_object:
+            with open(output_filename, "a", encoding="utf8") as output_file_object:
                 in_examples = False
                 for line in input_file_object.readlines():
                     if line.startswith(".Sh DIAGNOSTICS"):

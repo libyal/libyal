@@ -44,7 +44,7 @@ class ToolSourceFileGenerator(interface.SourceFileGenerator):
                     ]
                 )
                 if option.guard:
-                    getop_switch_entry.append(f"#endif")
+                    getop_switch_entry.append("#endif")
 
             elif option.identifier == "h":
                 getop_switch_entry = [
@@ -296,7 +296,7 @@ class ToolSourceFileGenerator(interface.SourceFileGenerator):
         if source_type:
             options.append(f'\t\t{{ 0, "source", "the source {source_type:s}" }},')
         else:
-            options.append(f'\t\t{{ 0, "source", "the source file" }},')
+            options.append('\t\t{ 0, "source", "the source file" },')
 
         variable_declarations = self._GenerateMainFunctionVariableDeclarations(
             project_configuration, info_tool_options
@@ -1715,7 +1715,7 @@ class ToolSourceFileGenerator(interface.SourceFileGenerator):
         options.append(f'\t\t{{ 0, "{source_type:s}", "{description:s}" }},')
 
         options.append(
-            f'\t\t{{ 0, "mount_point", "the directory to serve as mount point" }},'
+            '\t\t{ 0, "mount_point", "the directory to serve as mount point" },'
         )
         variable_declarations = self._GenerateMainFunctionVariableDeclarations(
             project_configuration, mount_tool_options

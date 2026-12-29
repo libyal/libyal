@@ -1020,14 +1020,17 @@ class ConfigurationFileGenerator(interface.SourceFileGenerator):
         if "python_bindings" in project_features:
             dpkg_package_dependencies.extend(["python3-dev", "python3-setuptools"])
 
-        library_build_dependencies = (
-            namespace.get("library_build_dependencies", None) or []
-        )
         tools_build_dependencies = namespace.get("tools_build_dependencies", None) or []
 
-        if "yacc" in tools_build_dependencies and "byacc" not in dpkg_package_dependencies:
+        if (
+            "yacc" in tools_build_dependencies
+            and "byacc" not in dpkg_package_dependencies
+        ):
             dpkg_package_dependencies.append("byacc")
-        if "lex" in tools_build_dependencies and "flex" not in dpkg_package_dependencies:
+        if (
+            "lex" in tools_build_dependencies
+            and "flex" not in dpkg_package_dependencies
+        ):
             dpkg_package_dependencies.append("flex")
         if "fuse" in tools_build_dependencies:
             dpkg_package_dependencies.append("libfuse3-dev")

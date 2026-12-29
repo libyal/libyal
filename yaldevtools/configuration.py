@@ -71,9 +71,11 @@ class ProjectConfiguration(BaseConfiguration):
     """Project configuration.
 
     Attributes:
-      appveyor_allow_failures (list[str]): AppVeyor test targets that are allowed to fail.
+      appveyor_allow_failures (list[str]): AppVeyor test targets that are allowed
+          to fail.
       cygwin_build_dependencies (str): Cygwin build dependencies.
-      deploy_to_nuget (bool): True if the project should be deployed to NuGet on release.
+      deploy_to_nuget (bool): True if the project should be deployed to NuGet on
+          release.
       dpkg_build_dependencies (str): dpkg build dependencies.
       dotnet_bindings_name (str): name of the .Net bindings.
       dtfabric_configuration (DTFabricConfiguration): dtFabric configuration.

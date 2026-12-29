@@ -1,0 +1,16 @@
+# yaldevtools generator specification.
+---
+identifier: generate_header
+type: template
+file: test_macros.at/header.at
+---
+identifier: generate_run_test_binaries_with_data_input
+type: template
+condition: "library_tests_with_data_input != '' and tests_data_files != ''"
+file: test_macros.at/run_test_binaries_with_data_input.at
+---
+identifier: main
+type: group
+operations:
+- generate_header
+- generate_run_test_binaries_with_data_input
