@@ -196,6 +196,18 @@ class ConfigurationFileGeneratorTest(test_lib.BaseTestCase):
             ) as fh:
                 fh.write("")
             with open(
+                os.path.join(proj_root, "tests", "sample_test_getopt.c"),
+                "w",
+                encoding="utf8",
+            ) as fh:
+                fh.write("")
+            with open(
+                os.path.join(proj_root, "tests", "sample_test_tools_getopt.c"),
+                "w",
+                encoding="utf8",
+            ) as fh:
+                fh.write("")
+            with open(
                 os.path.join(proj_root, "tests", "sample_test_memory.c"),
                 "w",
                 encoding="utf8",
@@ -236,6 +248,14 @@ class ConfigurationFileGeneratorTest(test_lib.BaseTestCase):
                     os.path.exists(os.path.join(proj_root, expected_file)),
                     f"Missing generated file: {expected_file:s}",
                 )
+
+            with open(
+                os.path.join(proj_root, ".gitignore"), "r", encoding="utf8"
+            ) as fh:
+                gitignore_content = fh.read()
+
+            self.assertIn("/tests/sample_test_tools_getopt", gitignore_content)
+            self.assertNotIn("/tests/sample_test_getopt", gitignore_content)
 
     def testConfigureACAndACIncludeM4Variants(self):
         """Tests _GenerateConfigureAC and _GenerateACIncludeM4 library variants."""

@@ -252,6 +252,36 @@ class TestSourceFileGeneratorTest(test_lib.BaseTestCase):
             self.assertIn("test_inputs_evtxinfo)", test_tools_content)
             self.assertIn("test_inputs_evtxexport)", test_tools_content)
 
+    def testGenerateToolsGetoptTests(self):
+        """Tests generating yal_test_tools_getopt.c."""
+        generator = self._CreateGenerator()
+        project_configuration = self._CreateProjectConfiguration()
+        # pylint: disable=protected-access
+        template_mappings = generator._GetTemplateMappings(project_configuration, None)
+
+        with tempfile.TemporaryDirectory() as temp_directory:
+            output_path = os.path.join(temp_directory, "nsfdb_test_tools_getopt.c")
+            # pylint: disable=protected-access
+            template_filename = os.path.join(
+                generator._templates_path, "yal_test_tools_getopt.c"
+            )
+            # pylint: disable=protected-access
+            generator._GenerateSection(
+                template_filename, template_mappings, output_path
+            )
+            with open(output_path, "r", encoding="utf8") as file_object:
+                content = file_object.read()
+
+            self.assertIn('#include "../nsfdbtools/nsfdbtools_getopt.h"', content)
+            self.assertIn("nsfdb_test_tools_getopt(", content)
+            self.assertIn("nsfdb_test_tools_getopt_wrapped_fprint(", content)
+            self.assertIn("nsfdb_test_tools_getopt_usage_fprint(", content)
+            self.assertIn("nsfdb_test_tools_getopt_get_options_string(", content)
+            self.assertIn("tmpfile()", content)
+            self.assertIn('"nsfdbtools_getopt_wrapped_fprint"', content)
+            self.assertIn('"nsfdbtools_getopt_usage_fprint"', content)
+            self.assertIn('"nsfdbtools_getopt_get_options_string"', content)
+
     def testGenerateToolsOutputTests(self):
         """Tests generating yal_test_tools_output.c."""
         generator = self._CreateGenerator()
@@ -579,6 +609,7 @@ class TestSourceFileGeneratorTest(test_lib.BaseTestCase):
                 "sample_test_notify.c",
                 "sample_test_record.c",
                 "sample_test_support.c",
+                "sample_test_tools_getopt.c",
                 "sample_test_tools_info_handle.c",
                 "pysample_test_file.py",
                 "pysample_test_support.py",
@@ -592,6 +623,14 @@ class TestSourceFileGeneratorTest(test_lib.BaseTestCase):
                     os.path.exists(os.path.join(proj_root, "tests", expected)),
                     f"Missing generated test file: {expected:s}",
                 )
+
+            with open(
+                os.path.join(proj_root, "tests", "Makefile.am"), "r", encoding="utf8"
+            ) as fh:
+                makefile_content = fh.read()
+
+            self.assertIn("sample_test_tools_getopt_SOURCES =", makefile_content)
+            self.assertIn("sample_test_tools_getopt_LDADD =", makefile_content)
 
 
 if __name__ == "__main__":

@@ -747,6 +747,16 @@ class TestSourceFileGenerator(interface.SourceFileGenerator):
             )
             check_programs.append(check_program)
 
+        if with_tools or (
+            project_configuration.HasTools()
+            and "getopt" in (project_configuration.tools_tests or [])
+        ):
+            test_binaries.add("tools_getopt")
+            check_program = (
+                f"{project_configuration.library_name_suffix:s}_test_tools_getopt"
+            )
+            check_programs.append(check_program)
+
         if with_tools:
             test_binaries.add("tools_output")
             check_program = (
@@ -891,6 +901,9 @@ class TestSourceFileGenerator(interface.SourceFileGenerator):
                     template_filename = "yal_test_type_with_input.am"
 
                 self._SetTypeNameInTemplateMappings(template_mappings, group_name)
+
+            elif group_name == "tools_getopt":
+                template_filename = "yal_test_tools_getopt.am"
 
             elif group_name == "tools_info_handle":
                 template_filename = "yal_test_tools_info_handle.am"
@@ -4426,6 +4439,11 @@ class TestSourceFileGenerator(interface.SourceFileGenerator):
 
             elif directory_entry == "yal_test_notify.c":
                 force_create = "notify" in api_functions
+
+            elif directory_entry == "yal_test_tools_getopt.c":
+                force_create = project_configuration.HasTools() and "getopt" in (
+                    project_configuration.tools_tests or []
+                )
 
             elif directory_entry == "runtests.py":
                 force_create = project_configuration.HasPythonModule()

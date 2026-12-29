@@ -719,7 +719,10 @@ class ConfigurationFileGenerator(interface.SourceFileGenerator):
         for source_file_path in sorted(glob.glob(source_glob)):
             if (
                 source_file_path.endswith("_functions.c")
-                or source_file_path.endswith("_getopt.c")
+                or (
+                    source_file_path.endswith("_getopt.c")
+                    and not source_file_path.endswith("_tools_getopt.c")
+                )
                 or source_file_path.endswith("_i18n.c")
                 or source_file_path.endswith("_memory.c")
                 or source_file_path.endswith("_rwlock.c")
