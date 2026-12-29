@@ -383,6 +383,216 @@ class TestSourceFileGeneratorTest(test_lib.BaseTestCase):
             )
             self.assertFalse(result)
 
+    def testHelperMethods(self):
+        """Tests helper methods on TestSourceFileGenerator."""
+        # pylint: disable=protected-access
+        generator = self._CreateGenerator()
+        project_config = self._CreateProjectConfiguration()
+
+        self.assertEqual(
+            generator._GetTestFunctionName(project_config, "file", "open"),
+            "nsfdb_test_file_open",
+        )
+        self.assertEqual(
+            generator._GetTestFunctionName(project_config, "file", "internal_read"),
+            "nsfdb_test_internal_file_read",
+        )
+
+        for lib_name, type_name in (
+            ("libbde", "volume"),
+            ("libfvde", "volume"),
+            ("libfsapfs", "container"),
+            ("libfsext", "volume"),
+            ("libfsfat", "volume"),
+            ("libfshfs", "volume"),
+            ("libfsntfs", "volume"),
+            ("libfsrefs", "volume"),
+            ("libluksde", "volume"),
+            ("libqcow", "file"),
+            ("libvshadow", "volume"),
+        ):
+            cfg = self._CreateProjectConfiguration()
+            cfg.library_name = lib_name
+            self.assertTrue(generator._GetTestOptions(cfg, type_name))
+
+        cfg_qcow = self._CreateProjectConfiguration()
+        cfg_qcow.library_name = "libqcow"
+        self.assertEqual(generator._GetTypeSizeName(cfg_qcow, "file"), "media_size")
+        cfg_ewf = self._CreateProjectConfiguration()
+        cfg_ewf.library_name = "libewf"
+        self.assertEqual(generator._GetTypeSizeName(cfg_ewf, "handle"), "media_size")
+        self.assertEqual(generator._GetTypeSizeName(project_config, "file"), "size")
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            makefile_path = os.path.join(temp_dir, "Makefile.am")
+            with open(makefile_path, "w", encoding="utf8") as fh:
+                fh.write("sample_test_SOURCES = \\\n\tz.c \\\n\ta.c\n\nEXTRA = 1\n")
+            generator._SortSources(makefile_path)
+            with open(makefile_path, "r", encoding="utf8") as fh:
+                sorted_text = fh.read()
+            self.assertLess(sorted_text.index("a.c"), sorted_text.index("z.c"))
+
+            data_dir = os.path.join(temp_dir, "tests", "data")
+            os.makedirs(data_dir)
+            with open(os.path.join(data_dir, "item.1"), "wb") as fh:
+                fh.write(b"\x01\x02")
+            with self._ChangeDirectory(temp_dir):
+                self.assertEqual(generator._ReadTestDataFile("item"), b"\x01\x02")
+                self.assertEqual(generator._ReadTestDataFile("missing"), b"")
+
+    def testGenerateFullTestSuite(self):
+        """Tests Generate on a complete mock project with library, python, and tools."""
+        project_config = self._CreateProjectConfiguration()
+        project_config.project_name = "libsample"
+        project_config.project_features = ["python_bindings", "tools"]
+        project_config.library_name = "libsample"
+        project_config.library_name_suffix = "sample"
+        project_config.python_module_name = "pysample"
+        project_config.tools_directory = "sampletools"
+        project_config.tools_names = ["sampleexport", "sampleinfo", "sampleverify"]
+        project_config.tools_features = ["export_tool", "info_tool", "verify_tool"]
+        project_config.tools_tests = ["getopt", "info_handle", "output"]
+        project_config.tests_profiles = ["sampleinfo"]
+        project_config.tests_verify_tool_profiles = ["sampleverify"]
+
+        sep = "/* " + "-" * 73 + "\n"
+        sep_end = " * " + "-" * 73 + " */\n"
+        include_header = (
+            sep + " * Support functions\n" + sep_end + "LIBSAMPLE_EXTERN \\\n"
+            "const char *libsample_get_version(\n     void );\n"
+            "LIBSAMPLE_EXTERN \\\n"
+            "int libsample_check_file_signature(\n     const char *filename,\n"
+            "     libsample_error_t **error );\n"
+            + sep
+            + " * Error functions\n"
+            + sep_end
+            + "LIBSAMPLE_EXTERN \\\n"
+            "void libsample_error_free(\n     libsample_error_t **error );\n"
+            + sep
+            + " * Notify functions\n"
+            + sep_end
+            + "LIBSAMPLE_EXTERN \\\n"
+            "void libsample_notify_set_verbose(\n     int verbose );\n"
+            + sep
+            + " * File functions\n"
+            + sep_end
+            + "LIBSAMPLE_EXTERN \\\n"
+            "int libsample_file_initialize(\n     libsample_file_t **file,\n"
+            "     libsample_error_t **error );\n"
+            "LIBSAMPLE_EXTERN \\\n"
+            "int libsample_file_free(\n     libsample_file_t **file,\n"
+            "     libsample_error_t **error );\n"
+            "LIBSAMPLE_EXTERN \\\n"
+            "int libsample_file_open(\n     libsample_file_t *file,\n"
+            "     const char *filename,\n     int access_flags,\n"
+            "     libsample_error_t **error );\n"
+            "LIBSAMPLE_EXTERN \\\n"
+            "int libsample_file_close(\n     libsample_file_t *file,\n"
+            "     libsample_error_t **error );\n"
+            "LIBSAMPLE_EXTERN \\\n"
+            "int libsample_file_get_size(\n     libsample_file_t *file,\n"
+            "     size64_t *size,\n     libsample_error_t **error );\n"
+        )
+        file_header = (
+            "typedef struct libsample_internal_file libsample_internal_file_t;\n"
+            "LIBSAMPLE_EXTERN \\\n"
+            "int libsample_file_initialize(\n     libsample_file_t **file,\n"
+            "     libsample_error_t **error );\n"
+            "LIBSAMPLE_EXTERN \\\n"
+            "int libsample_file_free(\n     libsample_file_t **file,\n"
+            "     libsample_error_t **error );\n"
+            "LIBSAMPLE_EXTERN \\\n"
+            "int libsample_file_open(\n     libsample_file_t *file,\n"
+            "     const char *filename,\n     int access_flags,\n"
+            "     libsample_error_t **error );\n"
+            "LIBSAMPLE_EXTERN \\\n"
+            "int libsample_file_close(\n     libsample_file_t *file,\n"
+            "     libsample_error_t **error );\n"
+            "LIBSAMPLE_EXTERN \\\n"
+            "int libsample_file_get_size(\n     libsample_file_t *file,\n"
+            "     size64_t *size,\n     libsample_error_t **error );\n"
+        )
+        record_header = (
+            "typedef struct libsample_record libsample_record_t;\n"
+            "int libsample_record_initialize(\n     libsample_record_t **record,\n"
+            "     libcerror_error_t **error );\n"
+            "int libsample_record_free(\n     libsample_record_t **record,\n"
+            "     libcerror_error_t **error );\n"
+        )
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            proj_root = os.path.join(temp_dir, "libsample")
+            os.makedirs(os.path.join(proj_root, "include"))
+            os.makedirs(os.path.join(proj_root, "libsample"))
+            os.makedirs(os.path.join(proj_root, "tests"))
+
+            with open(
+                os.path.join(proj_root, "include", "libsample.h.in"),
+                "w",
+                encoding="utf8",
+            ) as fh:
+                fh.write(include_header)
+            with open(
+                os.path.join(proj_root, "libsample", "Makefile.am"),
+                "w",
+                encoding="utf8",
+            ) as fh:
+                fh.write(
+                    "libsample_la_SOURCES = \\\n\tlibsample_file.h \\\n"
+                    "\tlibsample_record.h \\\n\tlibsample_io_handle.h\n\n"
+                    "libsample_la_LIBADD = \\\n\t@LIBCERROR_LIBADD@\n"
+                )
+            with open(
+                os.path.join(proj_root, "libsample", "libsample_file.h"),
+                "w",
+                encoding="utf8",
+            ) as fh:
+                fh.write(file_header)
+            with open(
+                os.path.join(proj_root, "libsample", "libsample_record.h"),
+                "w",
+                encoding="utf8",
+            ) as fh:
+                fh.write(record_header)
+            with open(
+                os.path.join(proj_root, "libsample", "libsample_io_handle.h"),
+                "w",
+                encoding="utf8",
+            ) as fh:
+                fh.write("int libsample_io_handle_clear(\n     void );\n")
+
+            data_directory = self._GetDataDirectory()
+            template_directory = os.path.join(data_directory, "source", "tests")
+            generator = tests_generator.TestSourceFileGenerator(
+                temp_dir, data_directory, template_directory
+            )
+
+            with self._ChangeDirectory(proj_root):
+                generator.Generate(project_config, None)
+
+            for expected in (
+                "Makefile.am",
+                "atlocal.in",
+                "runtests.py",
+                "sample_test_error.c",
+                "sample_test_file.c",
+                "sample_test_notify.c",
+                "sample_test_record.c",
+                "sample_test_support.c",
+                "sample_test_tools_info_handle.c",
+                "pysample_test_file.py",
+                "pysample_test_support.py",
+                "test_library.at",
+                "test_macros.at",
+                "test_manpages.at",
+                "test_python_module.at",
+                "test_tools.at",
+            ):
+                self.assertTrue(
+                    os.path.exists(os.path.join(proj_root, "tests", expected)),
+                    f"Missing generated test file: {expected:s}",
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

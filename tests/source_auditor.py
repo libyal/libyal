@@ -269,6 +269,231 @@ on_error:
             categories = [finding.category for finding in findings]
             self.assertIn("unguarded-internal-test", categories)
 
+    def testCommonTextRulesAndBinarySkip(self):
+        """Tests EOF newline, CRLF, trailing whitespace, and binary file skipping."""
+        findings = self._AuditSnippet(
+            "libfoo/libfoo_item.c",
+            _VALID_LICENSE.replace("\n", "\r\n") + "int x = 1;  ",
+        )
+        categories = {finding.category for finding in findings}
+        self.assertIn("eof-newline", categories)
+        self.assertIn("crlf", categories)
+        self.assertIn("trailing-ws", categories)
+
+        binary_findings = self._AuditSnippet("data/icon.png", "raw\r\n")
+        self.assertEqual(binary_findings, [])
+
+    def testLicenseGuardsAndIncludes(self):
+        """Tests license, include guard, direct dep include, and include order."""
+        bad_header = (
+            "// bad start\n"
+            "/* http://www.gnu.org/licenses/ */\n"
+            "#pragma once\n"
+            "#ifdef OLD_MACRO\n"
+            "#if(defined(X))\n"
+            "#include <libcerror.h>\n"
+            "#endif\n"
+        )
+        findings = self._AuditSnippet("libfoo/libfoo_item.h", bad_header)
+        categories = {finding.category for finding in findings}
+        self.assertIn("license", categories)
+        self.assertIn("guard", categories)
+        self.assertIn("pragma-once", categories)
+        self.assertIn("preproc-ifdef", categories)
+        self.assertIn("preproc-if-space", categories)
+        self.assertIn("defined-space", categories)
+        self.assertIn("direct-dep-include", categories)
+        self.assertIn("cpp-comment", categories)
+
+        # Wrong guard name and mismatched closing guard.
+        wrong_guard = (
+            _VALID_LICENSE
+            + "\n#if !defined( _WRONG_GUARD_H )\n#define _WRONG_GUARD_H\n"
+            + "#endif /* WRONG */\n"
+        )
+        for rel_path in (
+            "include/libfoo.h.in",
+            "libfoo/libfoo_item.h",
+            "tests/foo_test_item.c.h",
+        ):
+            g_findings = self._AuditSnippet(rel_path, wrong_guard)
+            g_cats = {finding.category for finding in g_findings}
+            self.assertIn("guard", g_cats)
+
+        g_findings = self._AuditSnippet("tests/foo_test_item.h", wrong_guard)
+        self.assertIn("guard-name", {finding.category for finding in g_findings})
+
+        # Include order checks (missing common.h first, unsorted local/system).
+        bad_includes = (
+            _VALID_LICENSE
+            + "\n#include <types.h>\n"
+            + "#include <common.h>\n"
+            + "#include <types.h>\n"
+            + "#include <memory.h>\n\n"
+            + '#include "libfoo_z.h"\n'
+            + '#include "libfoo_a.h"\n'
+        )
+        inc_findings = self._AuditSnippet("libfoo/libfoo_item.c", bad_includes)
+        self.assertEqual([f.category for f in inc_findings].count("include-order"), 2)
+
+    def testPreprocessorEndifRules(self):
+        """Tests endif-blank-line and endif-long-nocomment rules."""
+        long_block = "\n".join(f"\t/* line {index:d} */" for index in range(25))
+        content = (
+            _VALID_LICENSE
+            + "\n#include <common.h>\n\n"
+            + "#if defined( HAVE_SOMETHING )\n"
+            + long_block
+            + "\n#endif\n"
+            + "#if defined( HAVE_OTHER )\n"
+            + "\tint a = 0;\n"
+            + "#endif /* defined( HAVE_OTHER ) */\n"
+            + "int next_line = 0;\n"
+        )
+        findings = self._AuditSnippet("libfoo/libfoo_item.c", content)
+        categories = {finding.category for finding in findings}
+        self.assertIn("endif-long-nocomment", categories)
+        self.assertIn("endif-blank-line", categories)
+
+    def testSpacingControlFlowAndPortabilityRules(self):
+        """Tests spacing, Allman braces, stdlib, printf, and alignment checks."""
+        content = (
+            _VALID_LICENSE
+            + "\n#include <common.h>\n\n"
+            + "/* Single line comment */\n"
+            + "int libfoo_sample(\n"
+            + "     int *val LIBFOO_ATTRIBUTE_UNUSED )\n"
+            + "{\n"
+            + "\tint arr[10];\n"
+            + "\tint uninit_val;\n"
+            + "\tint a = 0;\n"
+            + "\tchar buf[ 4 ];\n"
+            + "\tif (a == 0) {\n"
+            + "\t\treturn 1;\n"
+            + "\t} else\n"
+            + "\t{\n"
+            + "\t\treturn (1);\n"
+            + "\t}\n"
+            + "\tif(a == 1)\n"
+            + "\t{\n"
+            + "\t\treturn(1);\n"
+            + "\t}\n"
+            + "\tfor( a = 0; a < 1; a++ )\n"
+            + "\t{\n"
+            + "\t\tvoid* ptr = ( int )malloc( sizeof (int) );\n"
+            + "\t\tptr = (int)ptr;\n"
+            + '\t\tprintf( "%zu", sizeof(int) );\n'
+            + "\t\tfunc( &obj->field, &buf[ 0 ], &( a ), empty( ) );\n"
+            + "  \ta = 1 &&\n"
+            + "\t\t    2;\n"
+            + "\t}\n"
+            + "\tfor( a = 0;\n"
+            + "\t  a < 2;\n"
+            + "\t      a++ )\n"
+            + "\t{\n"
+            + "\t\tlibfoo_call(\n"
+            + "\t\t   a,\n"
+            + "        a );\n"
+            + "\t}\n"
+            + "\tstruct __attribute__((packed)) s;\n"
+            + "}\n"
+        )
+        findings = self._AuditSnippet("libfoo/libfoo_item.c", content)
+        categories = {finding.category for finding in findings}
+        for expected in (
+            "single-line-comment",
+            "kw-space",
+            "kw-inner-space",
+            "return-parens",
+            "return-space",
+            "return-inner-space",
+            "sizeof-space",
+            "bracket-space",
+            "ptr-style",
+            "cast-space",
+            "cast-no-space",
+            "addr-member",
+            "addr-elem",
+            "addr-plain",
+            "empty-parens",
+            "space-then-tab",
+            "op-eol",
+            "allman-brace",
+            "allman-else",
+            "single-line-for",
+            "raw-stdlib",
+            "raw-printf-fmt",
+            "packed",
+            "for-align",
+            "call-align",
+            "call-indent",
+            "uninit-var",
+            "decl-order",
+            "unused-param",
+        ):
+            self.assertIn(expected, categories)
+
+    def testEnumsExternMakefileAndM4(self):
+        """Tests enum, extern, init-memset-goto, Makefile.am, and M4 rules."""
+        header = (
+            _VALID_LICENSE
+            + "\n#if !defined( _LIBFOO_ITEM_H )\n#define _LIBFOO_ITEM_H\n"
+            + "enum BAD_ENUM\n{\n\tVAL_ONE = 1,\n};\n"
+            + "LIBFOO_EXTERN int libfoo_bad_extern( void );\n"
+            + "#endif /* !defined( _LIBFOO_ITEM_H ) */\n"
+        )
+        h_cats = {
+            f.category for f in self._AuditSnippet("libfoo/libfoo_item.h", header)
+        }
+        self.assertIn("enum-name", h_cats)
+        self.assertIn("enum-trailing-comma", h_cats)
+        self.assertIn("extern-format", h_cats)
+
+        init_src = (
+            _VALID_LICENSE
+            + "\n#include <common.h>\n\n"
+            + "int libfoo_obj_initialize(\n     void **obj,\n"
+            + "     libcerror_error_t **error )\n{\n"
+            + "\tif( memory_set( obj, 0, sizeof( void * ) ) == NULL )\n\t{\n"
+            + "\t\tlibcerror_error_set(\n\t\t error,\n"
+            + "\t\t LIBCERROR_ERROR_DOMAIN_MEMORY,\n"
+            + "\t\t LIBCERROR_MEMORY_ERROR_SET_FAILED,\n"
+            + '\t\t "%s: missing period",\n'
+            + "\t\t function );\n"
+            + "\t\tgoto on_error;\n\t}\n\treturn( 1 );\n}\n"
+        )
+        i_cats = {
+            f.category for f in self._AuditSnippet("libfoo/libfoo_obj.c", init_src)
+        }
+        self.assertIn("init-memset-goto", i_cats)
+        self.assertIn("error-msg", i_cats)
+
+        makefile = (
+            "DISTCLEANFILES = \\\n    bad_indent \\\n"
+            "\tMakefile \\\n\tMakefile.in \\\n\textra\n"
+        )
+        m_cats = {f.category for f in self._AuditSnippet("Makefile.am", makefile)}
+        self.assertIn("makefile-tab", m_cats)
+        self.assertIn("makefile-distclean", m_cats)
+
+        m4_content = "dnl No version\n\nAC_DEFUN([AX_TEST], [])\n"
+        m4_cats = {f.category for f in self._AuditSnippet("m4/test.m4", m4_content)}
+        self.assertIn("m4-header", m4_cats)
+        self.assertIn("m4-doc", m4_cats)
+
+    def testDetectLibraryNameFallbacks(self):
+        """Tests _DetectLibraryName from directory name and empty fallback."""
+        # pylint: disable=protected-access
+        auditor = source_auditor.SourceAuditor()
+        self.assertEqual(auditor._DetectLibraryName("/tmp/libsample", []), "libsample")
+        self.assertEqual(auditor._DetectLibraryName("/tmp/other", []), "")
+        self.assertEqual(
+            source_auditor.SourceAuditor(library_name="libcustom")._DetectLibraryName(
+                "/tmp/other", []
+            ),
+            "libcustom",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,5 +1,6 @@
 """Shared test case."""
 
+import contextlib
 import os
 import unittest
 
@@ -12,6 +13,34 @@ class BaseTestCase(unittest.TestCase):
     # Show full diff results, part of TestCase so does not follow our naming
     # conventions.
     maxDiff = None
+
+    @contextlib.contextmanager
+    def _ChangeDirectory(self, path):
+        """Temporarily changes the current working directory.
+
+        Args:
+          path (str): directory path to switch to.
+
+        Yields:
+          None: control returns to the caller while in path.
+        """
+        previous_directory = os.getcwd()
+        os.chdir(path)
+        try:
+            yield
+        finally:
+            os.chdir(previous_directory)
+
+    def _GetDataDirectory(self):
+        """Retrieves the path of the repository data directory.
+
+        Returns:
+          str: path of the data directory.
+        """
+        repository_directory = os.path.dirname(
+            os.path.dirname(os.path.abspath(__file__))
+        )
+        return os.path.join(repository_directory, "data")
 
     def _GetTestFilePath(self, path_segments):
         """Retrieves the path of a test file in the test data directory.

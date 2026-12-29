@@ -50,6 +50,100 @@ class YAMLGeneratorOperationsFileTest(test_lib.BaseTestCase):
                 }
             )
 
+        with self.assertRaises(RuntimeError):
+            test_operations_file._ReadGeneratorOperation(
+                {
+                    "identifier": "header",
+                    "type": "template",
+                    "unknown_key": "value",
+                }
+            )
+
+        # Group operation tests.
+        group_op = test_operations_file._ReadGeneratorOperation(
+            {"identifier": "grp", "type": "group", "operations": ["op1"]}
+        )
+        self.assertEqual(group_op.operations, ["op1"])
+
+        with self.assertRaises(RuntimeError):
+            test_operations_file._ReadGeneratorOperation(
+                {"identifier": "grp", "type": "group", "file": "a.h"}
+            )
+        with self.assertRaises(RuntimeError):
+            test_operations_file._ReadGeneratorOperation(
+                {"identifier": "grp", "type": "group"}
+            )
+
+        # Selection operation tests.
+        sel_op = test_operations_file._ReadGeneratorOperation(
+            {
+                "identifier": "sel",
+                "type": "selection",
+                "input": "mode",
+                "options": [{"value": "a", "operation": "op_a"}],
+            }
+        )
+        self.assertEqual(sel_op.options, {"a": "op_a"})
+
+        with self.assertRaises(RuntimeError):
+            test_operations_file._ReadGeneratorOperation(
+                {"identifier": "sel", "type": "selection", "file": "a.h"}
+            )
+        with self.assertRaises(RuntimeError):
+            test_operations_file._ReadGeneratorOperation(
+                {"identifier": "sel", "type": "selection"}
+            )
+        with self.assertRaises(RuntimeError):
+            test_operations_file._ReadGeneratorOperation(
+                {"identifier": "sel", "type": "selection", "input": "mode"}
+            )
+
+        # Sequence operation tests.
+        seq_op = test_operations_file._ReadGeneratorOperation(
+            {
+                "identifier": "seq",
+                "type": "sequence",
+                "input": "items",
+                "operations": ["op1"],
+                "placeholder": "item",
+                "fallback": "empty",
+            }
+        )
+        self.assertEqual(seq_op.placeholder, "item")
+        self.assertEqual(seq_op.fallback, "empty")
+
+        with self.assertRaises(RuntimeError):
+            test_operations_file._ReadGeneratorOperation(
+                {"identifier": "seq", "type": "sequence", "file": "a.h"}
+            )
+        with self.assertRaises(RuntimeError):
+            test_operations_file._ReadGeneratorOperation(
+                {"identifier": "seq", "type": "sequence"}
+            )
+        with self.assertRaises(RuntimeError):
+            test_operations_file._ReadGeneratorOperation(
+                {"identifier": "seq", "type": "sequence", "input": "items"}
+            )
+        with self.assertRaises(RuntimeError):
+            test_operations_file._ReadGeneratorOperation(
+                {
+                    "identifier": "seq",
+                    "type": "sequence",
+                    "input": "items",
+                    "operations": ["op1"],
+                }
+            )
+
+        # Template operation error tests.
+        with self.assertRaises(RuntimeError):
+            test_operations_file._ReadGeneratorOperation(
+                {"identifier": "tmpl", "type": "template", "input": "x"}
+            )
+        with self.assertRaises(RuntimeError):
+            test_operations_file._ReadGeneratorOperation(
+                {"identifier": "tmpl", "type": "template"}
+            )
+
     def testReadFromFileObject(self):
         """Tests the _ReadFromFileObject function."""
         test_file_path = self._GetTestFilePath(["operations.yaml"])
