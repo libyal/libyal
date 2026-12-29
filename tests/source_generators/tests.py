@@ -252,6 +252,58 @@ class TestSourceFileGeneratorTest(test_lib.BaseTestCase):
             self.assertIn("test_inputs_evtxinfo)", test_tools_content)
             self.assertIn("test_inputs_evtxexport)", test_tools_content)
 
+    def testGenerateI18nTests(self):
+        """Tests generating yal_test_i18n.c."""
+        generator = self._CreateGenerator()
+        project_configuration = self._CreateProjectConfiguration()
+        # pylint: disable=protected-access
+        template_mappings = generator._GetTemplateMappings(project_configuration, None)
+
+        with tempfile.TemporaryDirectory() as temp_directory:
+            output_path = os.path.join(temp_directory, "nsfdb_test_i18n.c")
+            # pylint: disable=protected-access
+            template_filename = os.path.join(
+                generator._templates_path, "yal_test_i18n.c"
+            )
+            # pylint: disable=protected-access
+            generator._GenerateSection(
+                template_filename, template_mappings, output_path
+            )
+            with open(output_path, "r", encoding="utf8") as file_object:
+                content = file_object.read()
+
+            self.assertIn('#include "../libnsfdb/libnsfdb_i18n.h"', content)
+            self.assertIn("HAVE_NSFDB_TEST_FUNCTION_HOOK", content)
+            self.assertIn("nsfdb_test_bindtextdomain_attempts_before_fail", content)
+            self.assertIn("nsfdb_test_i18n_initialize(", content)
+            self.assertIn('"libnsfdb_i18n_initialize"', content)
+
+    def testGenerateNotifyTests(self):
+        """Tests generating yal_test_notify.c."""
+        generator = self._CreateGenerator()
+        project_configuration = self._CreateProjectConfiguration()
+        # pylint: disable=protected-access
+        template_mappings = generator._GetTemplateMappings(project_configuration, None)
+
+        with tempfile.TemporaryDirectory() as temp_directory:
+            output_path = os.path.join(temp_directory, "nsfdb_test_notify.c")
+            # pylint: disable=protected-access
+            template_filename = os.path.join(
+                generator._templates_path, "yal_test_notify.c"
+            )
+            # pylint: disable=protected-access
+            generator._GenerateSection(
+                template_filename, template_mappings, output_path
+            )
+            with open(output_path, "r", encoding="utf8") as file_object:
+                content = file_object.read()
+
+            self.assertIn("HAVE_NSFDB_TEST_FUNCTION_HOOK", content)
+            self.assertIn("nsfdb_test_fclose_attempts_before_fail", content)
+            self.assertIn("nsfdb_test_notify_set_stream(", content)
+            self.assertIn("nsfdb_test_notify_stream_close(", content)
+            self.assertNotIn("TODO test libcnotify_stream_", content)
+
     def testGenerateToolsGetoptTests(self):
         """Tests generating yal_test_tools_getopt.c."""
         generator = self._CreateGenerator()
@@ -569,8 +621,18 @@ class TestSourceFileGeneratorTest(test_lib.BaseTestCase):
             ) as fh:
                 fh.write(
                     "libsample_la_SOURCES = \\\n\tlibsample_file.h \\\n"
+                    "\tlibsample_i18n.h \\\n"
                     "\tlibsample_record.h \\\n\tlibsample_io_handle.h\n\n"
                     "libsample_la_LIBADD = \\\n\t@LIBCERROR_LIBADD@\n"
+                )
+            with open(
+                os.path.join(proj_root, "libsample", "libsample_i18n.h"),
+                "w",
+                encoding="utf8",
+            ) as fh:
+                fh.write(
+                    "int libsample_i18n_initialize(\n"
+                    "     libcerror_error_t **error );\n"
                 )
             with open(
                 os.path.join(proj_root, "libsample", "libsample_file.h"),
@@ -606,6 +668,7 @@ class TestSourceFileGeneratorTest(test_lib.BaseTestCase):
                 "runtests.py",
                 "sample_test_error.c",
                 "sample_test_file.c",
+                "sample_test_i18n.c",
                 "sample_test_notify.c",
                 "sample_test_record.c",
                 "sample_test_support.c",
@@ -629,6 +692,8 @@ class TestSourceFileGeneratorTest(test_lib.BaseTestCase):
             ) as fh:
                 makefile_content = fh.read()
 
+            self.assertIn("sample_test_i18n_SOURCES =", makefile_content)
+            self.assertIn("sample_test_i18n_LDADD =", makefile_content)
             self.assertIn("sample_test_tools_getopt_SOURCES =", makefile_content)
             self.assertIn("sample_test_tools_getopt_LDADD =", makefile_content)
 

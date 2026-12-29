@@ -202,6 +202,12 @@ class ConfigurationFileGeneratorTest(test_lib.BaseTestCase):
             ) as fh:
                 fh.write("")
             with open(
+                os.path.join(proj_root, "tests", "sample_test_i18n.c"),
+                "w",
+                encoding="utf8",
+            ) as fh:
+                fh.write("")
+            with open(
                 os.path.join(proj_root, "tests", "sample_test_tools_getopt.c"),
                 "w",
                 encoding="utf8",
@@ -254,6 +260,7 @@ class ConfigurationFileGeneratorTest(test_lib.BaseTestCase):
             ) as fh:
                 gitignore_content = fh.read()
 
+            self.assertIn("/tests/sample_test_i18n", gitignore_content)
             self.assertIn("/tests/sample_test_tools_getopt", gitignore_content)
             self.assertNotIn("/tests/sample_test_getopt", gitignore_content)
 

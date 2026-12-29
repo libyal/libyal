@@ -839,7 +839,10 @@ class TestSourceFileGenerator(interface.SourceFileGenerator):
         # TODO: add support for rwlock tests
         for group_name in sorted(test_binaries):
             if group_name in api_functions or group_name in internal_functions:
-                has_error_argument = include_header_file.HasErrorArgument(group_name)
+                has_error_argument = group_name == "i18n" or (
+                    include_header_file
+                    and include_header_file.HasErrorArgument(group_name)
+                )
                 if (
                     project_configuration.library_name != "libcerror"
                     and group_name != "error"
@@ -4436,6 +4439,9 @@ class TestSourceFileGenerator(interface.SourceFileGenerator):
 
             elif directory_entry == "yal_test_error.c":
                 force_create = "error" in api_functions
+
+            elif directory_entry == "yal_test_i18n.c":
+                force_create = "i18n" in internal_functions
 
             elif directory_entry == "yal_test_notify.c":
                 force_create = "notify" in api_functions

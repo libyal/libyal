@@ -723,7 +723,6 @@ class ConfigurationFileGenerator(interface.SourceFileGenerator):
                     source_file_path.endswith("_getopt.c")
                     and not source_file_path.endswith("_tools_getopt.c")
                 )
-                or source_file_path.endswith("_i18n.c")
                 or source_file_path.endswith("_memory.c")
                 or source_file_path.endswith("_rwlock.c")
             ):

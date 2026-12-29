@@ -81,7 +81,18 @@ class LibrarySourceFileGeneratorTest(test_lib.BaseTestCase):
             with self._ChangeDirectory(proj_root):
                 generator.Generate(project_config, writer)
 
-            self.assertTrue(os.path.exists(os.path.join(lib_sub, "libsample.c")))
+            libsample_c_path = os.path.join(lib_sub, "libsample.c")
+            self.assertTrue(os.path.exists(libsample_c_path))
+            with open(libsample_c_path, "r", encoding="utf8") as fh:
+                libsample_c_text = fh.read()
+            self.assertLess(
+                libsample_c_text.index("/* LCOV_EXCL_START */"),
+                libsample_c_text.index("int libsample_is_dll("),
+            )
+            self.assertLess(
+                libsample_c_text.index("int libsample_is_dll("),
+                libsample_c_text.index("/* LCOV_EXCL_STOP */"),
+            )
             self.assertTrue(os.path.exists(os.path.join(lib_sub, "libsample.rc.in")))
             with open(types_h_path, "r", encoding="utf8") as fh:
                 types_h_text = fh.read()
