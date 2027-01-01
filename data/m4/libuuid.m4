@@ -1,6 +1,6 @@
 dnl Functions for libuuid
 dnl
-dnl Version: 20260621
+dnl Version: 20261230
 
 dnl Function to detect if UuidCreate in librpcrt4 is available
 AC_DEFUN([AX_LIBRPCRT4_CHECK_UUID_CREATE], [
@@ -135,14 +135,14 @@ AC_DEFUN([AX_LIBUUID_CHECK_LIB],
       [AC_DEFINE(
         [HAVE_UUID_GENERATE_RANDOM],
         [1],
-        [Define to 1 if uuid_generate_random funtion is available.])
+        [Define to 1 if uuid_generate_random function is available.])
       ])
     AC_CHECK_FUNC(
       [uuid_generate_time],
       [AC_DEFINE(
         [HAVE_UUID_GENERATE_TIME],
         [1],
-        [Define to 1 if uuid_generate_time funtion is available.])
+        [Define to 1 if uuid_generate_time function is available.])
       ])
     ])
 
@@ -158,7 +158,7 @@ AC_DEFUN([AX_LIBUUID_CHECK_LIB],
     [AC_DEFINE(
       [HAVE_LIBRPCRT4_UUID_CREATE_SEQUENTIAL],
       [1],
-      [Define to 1 if UuidCreateSequential funtion is available in librpcrt4.])
+      [Define to 1 if UuidCreateSequential function is available in librpcrt4.])
     ])
 
   AS_IF(
@@ -169,7 +169,7 @@ AC_DEFUN([AX_LIBUUID_CHECK_LIB],
       [AC_DEFINE(
         [HAVE_UUID_GENERATE_RANDOM],
         [1],
-        [Define to 1 if uuid_generate_random funtion is available in libuuid.])
+        [Define to 1 if uuid_generate_random function is available in libuuid.])
       ])
     AC_CHECK_LIB(
       [uuid],
@@ -177,7 +177,7 @@ AC_DEFUN([AX_LIBUUID_CHECK_LIB],
       [AC_DEFINE(
         [HAVE_UUID_GENERATE_TIME],
         [1],
-        [Define to 1 if uuid_generate_time funtion is available in libuuid.])
+        [Define to 1 if uuid_generate_time function is available in libuuid.])
       ])
 
     AC_DEFINE(

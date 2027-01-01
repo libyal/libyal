@@ -26,14 +26,14 @@
 
 #if !defined( __CYGWIN__ ) && !defined( _WIN32 ) && defined( __has_attribute )
 #if __has_attribute( visibility )
-#define ${library_name:upper_case}_INTERNAL	__attribute__((visibility("hidden"))) extern
+#define ${library_name:upper_case}_INTERNAL			__attribute__((visibility("hidden"))) extern
 
 #else
-#define ${library_name:upper_case}_INTERNAL	extern
+#define ${library_name:upper_case}_INTERNAL			extern
 
 #endif /* __has_attribute( visibility ) */
 #else
-#define ${library_name:upper_case}_INTERNAL	extern
+#define ${library_name:upper_case}_INTERNAL			extern
 
 #endif /* !defined( __CYGWIN__ ) && !defined( _WIN32 ) && defined( __has_attribute ) */
 
@@ -44,10 +44,23 @@
 #include <${library_name}/extern.h>
 
 #else
-#define ${library_name:upper_case}_EXTERN		/* extern */
-#define ${library_name:upper_case}_EXTERN_VARIABLE	${library_name:upper_case}_INTERNAL
+#define ${library_name:upper_case}_EXTERN			/* extern */
+#define ${library_name:upper_case}_EXTERN_VARIABLE		${library_name:upper_case}_INTERNAL
 
 #endif /* !defined( HAVE_LOCAL_${library_name:upper_case} ) */
+
+#if defined( __clang__ ) && defined( __has_attribute )
+#if __has_attribute( ownership_holds )
+#define ${library_name:upper_case}_HOLDS_OWNERSHIP( index )	__attribute__((ownership_holds(malloc, index)))
+
+#else
+#define ${library_name:upper_case}_HOLDS_OWNERSHIP( index )
+
+#endif /* __has_attribute( ownership_holds ) */
+#else
+#define ${library_name:upper_case}_HOLDS_OWNERSHIP( index )
+
+#endif /* defined( __clang__ ) && defined( __has_attribute ) */
 
 #endif /* !defined( _${library_name:upper_case}_INTERNAL_EXTERN_H ) */
 

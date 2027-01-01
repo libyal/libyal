@@ -67,6 +67,8 @@ BOOL WINAPI DllMain(
 	return( TRUE );
 }
 
+/* LCOV_EXCL_STOP */
+
 /* Function that indicates the library is a DLL
  * Returns 1
  */
@@ -75,8 +77,6 @@ int ${library_name}_is_dll(
 {
 	return( 1 );
 }
-
-/* LCOV_EXCL_STOP */
 
 #endif /* defined( WINAPI ) && defined( HAVE_DLLMAIN ) */
 

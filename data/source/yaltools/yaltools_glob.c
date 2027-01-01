@@ -532,7 +532,7 @@ int ${tools_name}_glob_get_results(
      system_character_t ***results,
      libcerror_error_t **error )
 {
-	static char *function = "${tools_name}_glob_resize";
+	static char *function = "${tools_name}_glob_get_results";
 
 	if( glob == NULL )
 	{
