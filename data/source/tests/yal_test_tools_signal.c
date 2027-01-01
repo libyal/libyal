@@ -27,21 +27,22 @@
 #include <stdlib.h>
 #endif
 
+#include "${library_name_suffix}_test_function_hooks.h"
 #include "${library_name_suffix}_test_libcerror.h"
 #include "${library_name_suffix}_test_macros.h"
 #include "${library_name_suffix}_test_unused.h"
 
-#include "../${library_name_suffix}tools/${library_name_suffix}tools_signal.h"
+#include "../${tools_name}/${tools_name}_signal.h"
 
 void ${library_name_suffix}_test_tools_signal_handler_function(
-      ${library_name_suffix}tools_signal_t signal ${library_name_suffix:upper_case}_TEST_ATTRIBUTE_UNUSED )
+      ${tools_name}_signal_t signal ${library_name_suffix:upper_case}_TEST_ATTRIBUTE_UNUSED )
 {
 	${library_name_suffix:upper_case}_TEST_UNREFERENCED_PARAMETER( signal )
 }
 
 #if defined( WINAPI )
 
-/* Tests the ${library_name_suffix}tools_signal_handler function
+/* Tests the ${tools_name}_signal_handler function
  * Returns 1 if successful or 0 if not
  */
 int ${library_name_suffix}_test_tools_signal_handler(
@@ -51,7 +52,7 @@ int ${library_name_suffix}_test_tools_signal_handler(
 
 	/* Test regular cases
 	 */
-	result = ${library_name_suffix}tools_signal_handler(
+	result = ${tools_name}_signal_handler(
 	          CTRL_C_EVENT );
 
 	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
@@ -59,7 +60,7 @@ int ${library_name_suffix}_test_tools_signal_handler(
 	 result,
 	 (int) TRUE );
 
-	result = ${library_name_suffix}tools_signal_handler(
+	result = ${tools_name}_signal_handler(
 	          CTRL_LOGOFF_EVENT );
 
 	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
@@ -75,13 +76,14 @@ on_error:
 
 #if defined( _MSC_VER )
 
-	/* TODO add tests for ${library_name_suffix}tools_signal_initialize_memory_debug */
+	/* TODO add tests for ${tools_name}_signal_initialize_memory_debug
+	 */
 
 #endif /* defined( _MSC_VER ) */
 
 #endif /* defined( WINAPI ) */
 
-/* Tests the ${library_name_suffix}tools_signal_attach function
+/* Tests the ${tools_name}_signal_attach function
  * Returns 1 if successful or 0 if not
  */
 int ${library_name_suffix}_test_tools_signal_attach(
@@ -92,7 +94,7 @@ int ${library_name_suffix}_test_tools_signal_attach(
 
 	/* Test regular cases
 	 */
-	result = ${library_name_suffix}tools_signal_attach(
+	result = ${tools_name}_signal_attach(
 	          ${library_name_suffix}_test_tools_signal_handler_function,
 	          &error );
 
@@ -107,7 +109,7 @@ int ${library_name_suffix}_test_tools_signal_attach(
 
 	/* Test error cases
 	 */
-	result = ${library_name_suffix}tools_signal_attach(
+	result = ${tools_name}_signal_attach(
 	          NULL,
 	          &error );
 
@@ -123,6 +125,36 @@ int ${library_name_suffix}_test_tools_signal_attach(
 	libcerror_error_free(
 	 &error );
 
+#if !defined( WINAPI ) && defined( HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOKS )
+
+	/* Test ${tools_name}_signal_attach with signal failing
+	 */
+	${library_name_suffix}_test_signal_attempts_before_fail = 0;
+
+	result = ${tools_name}_signal_attach(
+	          ${library_name_suffix}_test_tools_signal_handler_function,
+	          &error );
+
+	if( ${library_name_suffix}_test_signal_attempts_before_fail != -1 )
+	{
+		${library_name_suffix}_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		${library_name_suffix:upper_case}_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* !defined( WINAPI ) && defined( HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOKS ) */
+
 	return( 1 );
 
 on_error:
@@ -134,7 +166,7 @@ on_error:
 	return( 0 );
 }
 
-/* Tests the ${library_name_suffix}tools_signal_detach function
+/* Tests the ${tools_name}_signal_detach function
  * Returns 1 if successful or 0 if not
  */
 int ${library_name_suffix}_test_tools_signal_detach(
@@ -145,7 +177,8 @@ int ${library_name_suffix}_test_tools_signal_detach(
 
 	/* Test regular cases
 	 */
-	result = ${library_name_suffix}tools_signal_detach(
+	result = ${tools_name}_signal_attach(
+	          ${library_name_suffix}_test_tools_signal_handler_function,
 	          &error );
 
 	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
@@ -156,6 +189,60 @@ int ${library_name_suffix}_test_tools_signal_detach(
 	${library_name_suffix:upper_case}_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+	result = ${tools_name}_signal_detach(
+	          &error );
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if !defined( WINAPI ) && defined( HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOKS )
+
+	/* Test ${tools_name}_signal_detach with signal failing
+	 */
+	${library_name_suffix}_test_signal_attempts_before_fail = 0;
+
+	result = ${tools_name}_signal_detach(
+	          &error );
+
+	if( ${library_name_suffix}_test_signal_attempts_before_fail != -1 )
+	{
+		${library_name_suffix}_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		${library_name_suffix:upper_case}_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Restore the default signal handler
+	 */
+	result = ${tools_name}_signal_detach(
+	          &error );
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* !defined( WINAPI ) && defined( HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 
@@ -186,28 +273,28 @@ int main(
 #if defined( WINAPI )
 
 	${library_name_suffix:upper_case}_TEST_RUN(
-	 "${library_name_suffix}tools_signal_handler",
-	 ${library_name_suffix}_test_tools_signal_handler )
+	 "${tools_name}_signal_handler",
+	 ${library_name_suffix}_test_tools_signal_handler );
 
 #if defined( _MSC_VER )
 
-	/* TODO add tests for ${library_name_suffix}tools_signal_initialize_memory_debug */
+	/* TODO add tests for ${tools_name}_signal_initialize_memory_debug
+	 */
 
 #endif /* defined( _MSC_VER ) */
 
 #endif /* defined( WINAPI ) */
 
 	${library_name_suffix:upper_case}_TEST_RUN(
-	 "${library_name_suffix}tools_signal_attach",
-	 ${library_name_suffix}_test_tools_signal_attach )
+	 "${tools_name}_signal_attach",
+	 ${library_name_suffix}_test_tools_signal_attach );
 
 	${library_name_suffix:upper_case}_TEST_RUN(
-	 "${library_name_suffix}tools_signal_detach",
-	 ${library_name_suffix}_test_tools_signal_detach )
+	 "${tools_name}_signal_detach",
+	 ${library_name_suffix}_test_tools_signal_detach );
 
 	return( EXIT_SUCCESS );
 
 on_error:
 	return( EXIT_FAILURE );
 }
-

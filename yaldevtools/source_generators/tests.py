@@ -4446,6 +4446,15 @@ class TestSourceFileGenerator(interface.SourceFileGenerator):
             elif directory_entry == "yal_test_notify.c":
                 force_create = "notify" in api_functions
 
+            elif directory_entry in (
+                "yal_test_function_hooks.c",
+                "yal_test_function_hooks.h",
+            ):
+                force_create = project_configuration.HasTools() and (
+                    "output" in (project_configuration.tools_tests or [])
+                    or "signal" in (project_configuration.tools_tests or [])
+                )
+
             elif directory_entry == "yal_test_tools_getopt.c":
                 force_create = project_configuration.HasTools() and "getopt" in (
                     project_configuration.tools_tests or []

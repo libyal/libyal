@@ -357,9 +357,64 @@ class TestSourceFileGeneratorTest(test_lib.BaseTestCase):
             self.assertIn("nsfdb_test_tools_output_copyright_fprint(", content)
             self.assertIn("nsfdb_test_tools_output_version_fprint(", content)
             self.assertIn("nsfdb_test_tools_output_version_detailed_fprint(", content)
+            self.assertIn("nsfdb_test_function_hooks.h", content)
+            self.assertIn("HAVE_NSFDB_TEST_FUNCTION_HOOKS", content)
             self.assertIn("tmpfile()", content)
             self.assertIn('"nsfdbtools_output_copyright_fprint"', content)
             self.assertNotIn("TODO add tests", content)
+
+    def testGenerateToolsSignalTests(self):
+        """Tests generating yal_test_tools_signal.c."""
+        generator = self._CreateGenerator()
+        project_configuration = self._CreateProjectConfiguration()
+        # pylint: disable=protected-access
+        template_mappings = generator._GetTemplateMappings(project_configuration, None)
+
+        with tempfile.TemporaryDirectory() as temp_directory:
+            output_path = os.path.join(temp_directory, "nsfdb_test_tools_signal.c")
+            # pylint: disable=protected-access
+            template_filename = os.path.join(
+                generator._templates_path, "yal_test_tools_signal.c"
+            )
+            # pylint: disable=protected-access
+            generator._GenerateSection(
+                template_filename, template_mappings, output_path
+            )
+            with open(output_path, "r", encoding="utf8") as file_object:
+                content = file_object.read()
+
+            self.assertIn("nsfdb_test_function_hooks.h", content)
+            self.assertIn("HAVE_NSFDB_TEST_FUNCTION_HOOKS", content)
+            self.assertIn("nsfdb_test_signal_attempts_before_fail", content)
+            self.assertIn("nsfdb_test_tools_signal_attach(", content)
+            self.assertIn("nsfdb_test_tools_signal_detach(", content)
+
+    def testGenerateFunctionHooks(self):
+        """Tests generating yal_test_function_hooks.h and .c."""
+        generator = self._CreateGenerator()
+        project_configuration = self._CreateProjectConfiguration()
+        # pylint: disable=protected-access
+        template_mappings = generator._GetTemplateMappings(project_configuration, None)
+
+        with tempfile.TemporaryDirectory() as temp_directory:
+            for suffix in ("h", "c"):
+                output_path = os.path.join(
+                    temp_directory, f"nsfdb_test_function_hooks.{suffix:s}"
+                )
+                # pylint: disable=protected-access
+                template_filename = os.path.join(
+                    generator._templates_path, f"yal_test_function_hooks.{suffix:s}"
+                )
+                # pylint: disable=protected-access
+                generator._GenerateSection(
+                    template_filename, template_mappings, output_path
+                )
+                with open(output_path, "r", encoding="utf8") as file_object:
+                    content = file_object.read()
+
+                self.assertIn("HAVE_NSFDB_TEST_FUNCTION_HOOKS", content)
+                self.assertIn("nsfdb_test_setvbuf_attempts_before_fail", content)
+                self.assertIn("nsfdb_test_signal_attempts_before_fail", content)
 
     def testGenerateToolsInfoHandleTests(self):
         """Tests generating yal_test_tools_info_handle.c."""

@@ -21,6 +21,8 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
+#include <narrow_string.h>
 #include <types.h>
 
 #include <stdio.h>
@@ -33,13 +35,14 @@
 #include <stdlib.h>
 #endif
 
+#include "${library_name_suffix}_test_function_hooks.h"
 #include "${library_name_suffix}_test_libcerror.h"
 #include "${library_name_suffix}_test_macros.h"
 #include "${library_name_suffix}_test_unused.h"
 
-#include "../${library_name_suffix}tools/${library_name_suffix}tools_output.h"
+#include "../${tools_name}/${tools_name}_output.h"
 
-/* Tests the ${library_name_suffix}tools_output_initialize function
+/* Tests the ${tools_name}_output_initialize function
  * Returns 1 if successful or 0 if not
  */
 int ${library_name_suffix}_test_tools_output_initialize(
@@ -48,10 +51,40 @@ int ${library_name_suffix}_test_tools_output_initialize(
 	libcerror_error_t *error = NULL;
 	int result               = 0;
 
+#if defined( HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOKS )
+	int test_number          = 0;
+#endif
+
 	/* Test regular cases
 	 */
-	result = ${library_name_suffix}tools_output_initialize(
+	result = ${tools_name}_output_initialize(
 	          _IONBF,
+	          &error );
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = ${tools_name}_output_initialize(
+	          _IOLBF,
+	          &error );
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = ${tools_name}_output_initialize(
+	          _IOFBF,
 	          &error );
 
 	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
@@ -65,7 +98,7 @@ int ${library_name_suffix}_test_tools_output_initialize(
 
 	/* Test error cases
 	 */
-	result = ${library_name_suffix}tools_output_initialize(
+	result = ${tools_name}_output_initialize(
 	          -1,
 	          &error );
 
@@ -81,6 +114,57 @@ int ${library_name_suffix}_test_tools_output_initialize(
 	libcerror_error_free(
 	 &error );
 
+	result = ${tools_name}_output_initialize(
+	          42,
+	          &error );
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOKS )
+
+	/* Test ${tools_name}_output_initialize with setvbuf failing for stdout and stderr
+	 */
+	for( test_number = 0;
+	     test_number < 2;
+	     test_number++ )
+	{
+		${library_name_suffix}_test_setvbuf_attempts_before_fail = test_number;
+
+		result = ${tools_name}_output_initialize(
+		          _IONBF,
+		          &error );
+
+		if( ${library_name_suffix}_test_setvbuf_attempts_before_fail != -1 )
+		{
+			${library_name_suffix}_test_setvbuf_attempts_before_fail = -1;
+		}
+		else
+		{
+			${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			${library_name_suffix:upper_case}_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOKS ) */
+
 	return( 1 );
 
 on_error:
@@ -92,17 +176,22 @@ on_error:
 	return( 0 );
 }
 
-/* Tests the ${library_name_suffix}tools_output_copyright_fprint function
+/* Tests the ${tools_name}_output_copyright_fprint function
  * Returns 1 if successful or 0 if not
  */
 int ${library_name_suffix}_test_tools_output_copyright_fprint(
      void )
 {
-	FILE *stream = NULL;
+	char buffer[ 512 ];
+
+	FILE *stream        = NULL;
+	void *memset_result = NULL;
+	size_t read_count   = 0;
+	int result          = 0;
 
 	/* Test error cases
 	 */
-	${library_name_suffix}tools_output_copyright_fprint(
+	${tools_name}_output_copyright_fprint(
 	 NULL );
 
 	/* Test regular cases
@@ -113,13 +202,40 @@ int ${library_name_suffix}_test_tools_output_copyright_fprint(
 	 "stream",
 	 stream );
 
-	${library_name_suffix}tools_output_copyright_fprint(
+	${tools_name}_output_copyright_fprint(
 	 stream );
 
-	fclose(
+	rewind(
 	 stream );
+
+	memset_result = memory_set(
+	                 buffer,
+	                 0,
+	                 sizeof( buffer ) );
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	read_count = file_stream_read(
+	              stream,
+	              buffer,
+	              sizeof( buffer ) - 1 );
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_GREATER_THAN_INT(
+	 "read_count",
+	 (int) read_count,
+	 0 );
+
+	result = fclose(
+	          stream );
 
 	stream = NULL;
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
 
 	return( 1 );
 
@@ -132,17 +248,26 @@ on_error:
 	return( 0 );
 }
 
-/* Tests the ${library_name_suffix}tools_output_version_fprint function
+/* Tests the ${tools_name}_output_version_fprint function
  * Returns 1 if successful or 0 if not
  */
 int ${library_name_suffix}_test_tools_output_version_fprint(
      void )
 {
-	FILE *stream = NULL;
+	char buffer[ 512 ];
+
+	FILE *stream        = NULL;
+	void *memset_result = NULL;
+	size_t read_count   = 0;
+	int result          = 0;
 
 	/* Test error cases
 	 */
-	${library_name_suffix}tools_output_version_fprint(
+	${tools_name}_output_version_fprint(
+	 NULL,
+	 NULL );
+
+	${tools_name}_output_version_fprint(
 	 NULL,
 	 "test" );
 
@@ -154,18 +279,55 @@ int ${library_name_suffix}_test_tools_output_version_fprint(
 	 "stream",
 	 stream );
 
-	${library_name_suffix}tools_output_version_fprint(
+	${tools_name}_output_version_fprint(
 	 stream,
 	 NULL );
 
-	${library_name_suffix}tools_output_version_fprint(
+	${tools_name}_output_version_fprint(
 	 stream,
 	 "test" );
 
-	fclose(
+	rewind(
 	 stream );
 
+	memset_result = memory_set(
+	                 buffer,
+	                 0,
+	                 sizeof( buffer ) );
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	read_count = file_stream_read(
+	              stream,
+	              buffer,
+	              sizeof( buffer ) - 1 );
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_GREATER_THAN_INT(
+	 "read_count",
+	 (int) read_count,
+	 0 );
+
+	result = narrow_string_compare(
+	          buffer,
+	          "test",
+	          4 );
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = fclose(
+	          stream );
+
 	stream = NULL;
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
 
 	return( 1 );
 
@@ -178,17 +340,26 @@ on_error:
 	return( 0 );
 }
 
-/* Tests the ${library_name_suffix}tools_output_version_detailed_fprint function
+/* Tests the ${tools_name}_output_version_detailed_fprint function
  * Returns 1 if successful or 0 if not
  */
 int ${library_name_suffix}_test_tools_output_version_detailed_fprint(
      void )
 {
-	FILE *stream = NULL;
+	char buffer[ 512 ];
+
+	FILE *stream        = NULL;
+	void *memset_result = NULL;
+	size_t read_count   = 0;
+	int result          = 0;
 
 	/* Test error cases
 	 */
-	${library_name_suffix}tools_output_version_detailed_fprint(
+	${tools_name}_output_version_detailed_fprint(
+	 NULL,
+	 NULL );
+
+	${tools_name}_output_version_detailed_fprint(
 	 NULL,
 	 "test" );
 
@@ -200,18 +371,55 @@ int ${library_name_suffix}_test_tools_output_version_detailed_fprint(
 	 "stream",
 	 stream );
 
-	${library_name_suffix}tools_output_version_detailed_fprint(
+	${tools_name}_output_version_detailed_fprint(
 	 stream,
 	 NULL );
 
-	${library_name_suffix}tools_output_version_detailed_fprint(
+	${tools_name}_output_version_detailed_fprint(
 	 stream,
 	 "test" );
 
-	fclose(
+	rewind(
 	 stream );
 
+	memset_result = memory_set(
+	                 buffer,
+	                 0,
+	                 sizeof( buffer ) );
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	read_count = file_stream_read(
+	              stream,
+	              buffer,
+	              sizeof( buffer ) - 1 );
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_GREATER_THAN_INT(
+	 "read_count",
+	 (int) read_count,
+	 0 );
+
+	result = narrow_string_compare(
+	          buffer,
+	          "test",
+	          4 );
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = fclose(
+	          stream );
+
 	stream = NULL;
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
 
 	return( 1 );
 
@@ -240,19 +448,19 @@ int main(
 	${library_name_suffix:upper_case}_TEST_UNREFERENCED_PARAMETER( argv )
 
 	${library_name_suffix:upper_case}_TEST_RUN(
-	 "${library_name_suffix}tools_output_initialize",
+	 "${tools_name}_output_initialize",
 	 ${library_name_suffix}_test_tools_output_initialize );
 
 	${library_name_suffix:upper_case}_TEST_RUN(
-	 "${library_name_suffix}tools_output_copyright_fprint",
+	 "${tools_name}_output_copyright_fprint",
 	 ${library_name_suffix}_test_tools_output_copyright_fprint );
 
 	${library_name_suffix:upper_case}_TEST_RUN(
-	 "${library_name_suffix}tools_output_version_fprint",
+	 "${tools_name}_output_version_fprint",
 	 ${library_name_suffix}_test_tools_output_version_fprint );
 
 	${library_name_suffix:upper_case}_TEST_RUN(
-	 "${library_name_suffix}tools_output_version_detailed_fprint",
+	 "${tools_name}_output_version_detailed_fprint",
 	 ${library_name_suffix}_test_tools_output_version_detailed_fprint );
 
 	return( EXIT_SUCCESS );
@@ -260,4 +468,3 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 }
-

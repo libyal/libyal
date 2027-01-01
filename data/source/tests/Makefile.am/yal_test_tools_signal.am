@@ -1,5 +1,6 @@
 ${library_name_suffix}_test_tools_signal_SOURCES = \
 	../${tools_name}/${tools_name}_signal.c ../${tools_name}/${tools_name}_signal.h \
+	${library_name_suffix}_test_function_hooks.c ${library_name_suffix}_test_function_hooks.h \
 	${library_name_suffix}_test_libcerror.h \
 	${library_name_suffix}_test_macros.h \
 	${library_name_suffix}_test_tools_signal.c \

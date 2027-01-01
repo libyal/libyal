@@ -58,7 +58,7 @@ static const ${tools_name}_option_t ${library_name_suffix}_test_tools_getopt_opt
 	{ 'v', NULL, "Verbose output" },
 	{ 'V', NULL, "Print version" },
 	{ 0, "source", "The source file to process" },
-	{ 0, "target", "The target file to process" } };
+	{ 0, "target_positional_argument_name_exceeding_width", "The target file to process" } };
 
 #if !defined( HAVE_GETOPT )
 
@@ -461,10 +461,15 @@ int ${library_name_suffix}_test_tools_getopt_wrapped_fprint(
 	 number_of_lines,
 	 3 );
 
-	fclose(
-	 stream );
+	result = fclose(
+	          stream );
 
 	stream = NULL;
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
 
 	/* Test wrapping text with indentation and start line index
 	 */
@@ -524,8 +529,20 @@ int ${library_name_suffix}_test_tools_getopt_wrapped_fprint(
 	 (uint8_t) buffer[ 22 ],
 	 (uint8_t) 'f' );
 
-	/* Test single-line text and text containing a newline
+	/* Test single-line text, single word without spaces and text containing a newline
 	 */
+	text        = "ExactTwentyCharWord";
+	text_length = narrow_string_length(
+	               text );
+
+	${tools_name}_getopt_wrapped_fprint(
+	 stream,
+	 20,
+	 0,
+	 "",
+	 text,
+	 text_length );
+
 	text        = "The text with\na newline.";
 	text_length = narrow_string_length(
 	               text );
@@ -538,10 +555,15 @@ int ${library_name_suffix}_test_tools_getopt_wrapped_fprint(
 	 text,
 	 text_length );
 
-	fclose(
-	 stream );
+	result = fclose(
+	          stream );
 
 	stream = NULL;
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
 
 	return( 1 );
 
@@ -566,6 +588,7 @@ int ${library_name_suffix}_test_tools_getopt_usage_fprint(
 	char *search_result = NULL;
 	void *memset_result = NULL;
 	size_t read_count   = 0;
+	int result          = 0;
 
 	stream = tmpfile();
 
@@ -675,10 +698,15 @@ int ${library_name_suffix}_test_tools_getopt_usage_fprint(
 	 "search_result",
 	 search_result );
 
-	fclose(
-	 stream );
+	result = fclose(
+	          stream );
 
 	stream = NULL;
+
+	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
 
 	return( 1 );
 
