@@ -27,6 +27,10 @@
 
 #include <stdio.h>
 
+#if defined( __clang_analyzer__ )
+#include <errno.h>
+#endif
+
 #if defined( HAVE_IO_H ) || defined( WINAPI )
 #include <io.h>
 #endif
@@ -70,6 +74,7 @@ int ${library_name_suffix}_test_tools_output_initialize(
 	 "error",
 	 error );
 
+#if !defined( WINAPI ) && !defined( __MINGW32__ )
 	result = ${tools_name}_output_initialize(
 	          _IOLBF,
 	          &error );
@@ -95,6 +100,8 @@ int ${library_name_suffix}_test_tools_output_initialize(
 	${library_name_suffix:upper_case}_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+#endif /* !defined( WINAPI ) && !defined( __MINGW32__ ) */
 
 	/* Test error cases
 	 */
@@ -208,6 +215,10 @@ int ${library_name_suffix}_test_tools_output_copyright_fprint(
 	rewind(
 	 stream );
 
+#if defined( __clang_analyzer__ )
+	(void) errno;
+	errno = 0;
+#endif
 	memset_result = memory_set(
 	                 buffer,
 	                 0,
@@ -290,6 +301,10 @@ int ${library_name_suffix}_test_tools_output_version_fprint(
 	rewind(
 	 stream );
 
+#if defined( __clang_analyzer__ )
+	(void) errno;
+	errno = 0;
+#endif
 	memset_result = memory_set(
 	                 buffer,
 	                 0,
@@ -382,6 +397,10 @@ int ${library_name_suffix}_test_tools_output_version_detailed_fprint(
 	rewind(
 	 stream );
 
+#if defined( __clang_analyzer__ )
+	(void) errno;
+	errno = 0;
+#endif
 	memset_result = memory_set(
 	                 buffer,
 	                 0,

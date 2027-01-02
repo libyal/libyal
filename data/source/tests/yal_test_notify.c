@@ -41,56 +41,11 @@
 #include <stdlib.h>
 #endif
 
+#include "${library_name_suffix}_test_function_hooks.h"
 #include "${library_name_suffix}_test_libcerror.h"
 #include "${library_name_suffix}_test_${library_name}.h"
 #include "${library_name_suffix}_test_macros.h"
 #include "${library_name_suffix}_test_unused.h"
-
-#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) && !defined( ${library_name:upper_case}_DLL_IMPORT )
-#define HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOK	1
-#endif
-
-#if defined( HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOK )
-
-static int (*${library_name_suffix}_test_real_fclose)( FILE * ) = NULL;
-int ${library_name_suffix}_test_fclose_attempts_before_fail     = -1;
-
-/* Custom fclose for testing error cases
- * Returns 0 if successful or EOF on error
- */
-int fclose(
-     FILE *stream )
-{
-	int result = 0;
-
-	if( ${library_name_suffix}_test_real_fclose == NULL )
-	{
-		${library_name_suffix}_test_real_fclose = dlsym(
-		${alignment_padding}                     RTLD_NEXT,
-		${alignment_padding}                     "fclose" );
-
-		if( ${library_name_suffix}_test_real_fclose == NULL )
-		{
-			return( EOF );
-		}
-	}
-	if( ${library_name_suffix}_test_fclose_attempts_before_fail == 0 )
-	{
-		${library_name_suffix}_test_fclose_attempts_before_fail = -1;
-
-		return( EOF );
-	}
-	else if( ${library_name_suffix}_test_fclose_attempts_before_fail > 0 )
-	{
-		${library_name_suffix}_test_fclose_attempts_before_fail--;
-	}
-	result = ${library_name_suffix}_test_real_fclose(
-	          stream );
-
-	return( result );
-}
-
-#endif /* defined( HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOK ) */
 
 /* Tests the ${library_name}_notify_set_verbose function
  * Returns 1 if successful or 0 if not
@@ -130,7 +85,7 @@ int ${library_name_suffix}_test_notify_set_stream(
 	 "error",
 	 error );
 
-#if defined( HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOK )
+#if defined( HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOKS )
 
 	/* Test error cases
 	 */
@@ -185,12 +140,12 @@ int ${library_name_suffix}_test_notify_set_stream(
 	 "error",
 	 error );
 
-#endif /* defined( HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOK ) */
+#endif /* defined( HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 
 on_error:
-#if defined( HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOK )
+#if defined( HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOKS )
 	${library_name_suffix}_test_fclose_attempts_before_fail = -1;
 #endif
 	if( error != NULL )
@@ -291,7 +246,7 @@ int ${library_name_suffix}_test_notify_stream_close(
 	 "error",
 	 error );
 
-#if defined( HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOK )
+#if defined( HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOKS )
 
 	/* Test error cases
 	 */
@@ -345,12 +300,12 @@ int ${library_name_suffix}_test_notify_stream_close(
 	 "error",
 	 error );
 
-#endif /* defined( HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOK ) */
+#endif /* defined( HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 
 on_error:
-#if defined( HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOK )
+#if defined( HAVE_${library_name_suffix:upper_case}_TEST_FUNCTION_HOOKS )
 	${library_name_suffix}_test_fclose_attempts_before_fail = -1;
 #endif
 	if( error != NULL )

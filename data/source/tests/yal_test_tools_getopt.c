@@ -29,6 +29,10 @@
 
 #include <stdio.h>
 
+#if defined( __clang_analyzer__ )
+#include <errno.h>
+#endif
+
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
@@ -196,7 +200,7 @@ int ${library_name_suffix}_test_tools_getopt(
 	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
 	 "option",
 	 (int) option,
-	 -1 );
+	 (int) ( (system_integer_t) -1 ) );
 
 	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
 	 "optind",
@@ -263,7 +267,7 @@ int ${library_name_suffix}_test_tools_getopt(
 	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
 	 "option",
 	 (int) option,
-	 -1 );
+	 (int) ( (system_integer_t) -1 ) );
 
 	/* Test missing option argument and end of arguments
 	 */
@@ -289,7 +293,7 @@ int ${library_name_suffix}_test_tools_getopt(
 	${library_name_suffix:upper_case}_TEST_ASSERT_EQUAL_INT(
 	 "option",
 	 (int) option,
-	 -1 );
+	 (int) ( (system_integer_t) -1 ) );
 
 	return( 1 );
 
@@ -411,6 +415,10 @@ int ${library_name_suffix}_test_tools_getopt_wrapped_fprint(
 	rewind(
 	 stream );
 
+#if defined( __clang_analyzer__ )
+	(void) errno;
+	errno = 0;
+#endif
 	memset_result = memory_set(
 	                 buffer,
 	                 0,
@@ -652,6 +660,10 @@ int ${library_name_suffix}_test_tools_getopt_usage_fprint(
 	rewind(
 	 stream );
 
+#if defined( __clang_analyzer__ )
+	(void) errno;
+	errno = 0;
+#endif
 	memset_result = memory_set(
 	                 buffer,
 	                 0,
