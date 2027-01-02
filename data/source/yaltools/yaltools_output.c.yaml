@@ -1,0 +1,109 @@
+# yaldevtools generator specification.
+---
+identifier: generate_copyright_fprint
+type: template
+file: yaltools_output/copyright_fprint.c
+placeholders:
+- copyright
+- tools_author_names
+- tools_name
+---
+identifier: generate_header
+type: template
+file: yaltools_output/header.c
+placeholders:
+- copyright
+- tools_authors
+- tools_name
+---
+identifier: generate_includes
+type: group
+operations:
+- generate_includes_system
+- generate_includes_tools
+---
+identifier: generate_includes_dependencies
+type: sequence
+input: tools_output_dependencies
+placeholder: dependency
+operations:
+- generate_includes_dependency
+---
+identifier: generate_includes_dependency
+type: template
+file: yaltools_output/includes-dependency.c
+placeholders:
+- dependency
+- tools_name
+---
+identifier: generate_includes_system
+type: template
+file: yaltools_output/includes-system.c
+---
+identifier: generate_includes_tools
+type: group
+modifiers: [sort_lines]
+operations:
+- generate_includes_tools_base
+- generate_includes_dependencies
+---
+identifier: generate_includes_tools_base
+type: template
+file: yaltools_output/includes-tools.c
+placeholders:
+- library_name
+- tools_name
+---
+identifier: generate_initialize
+type: template
+file: yaltools_output/initialize.c
+placeholders:
+- tools_name
+---
+identifier: generate_version_detailed_fprint
+type: group
+operations:
+- generate_version_detailed_fprint_start
+- generate_version_detailed_fprint_dependencies
+- generate_version_detailed_fprint_end
+---
+identifier: generate_version_detailed_fprint_dependencies
+type: sequence
+input: tools_output_dependencies
+placeholder: dependency
+operations:
+- generate_version_detailed_fprint_dependency
+---
+identifier: generate_version_detailed_fprint_dependency
+type: template
+file: yaltools_output/version_detailed_fprint-dependency.c
+placeholders:
+- dependency
+---
+identifier: generate_version_detailed_fprint_end
+type: template
+file: yaltools_output/version_detailed_fprint-end.c
+---
+identifier: generate_version_detailed_fprint_start
+type: template
+file: yaltools_output/version_detailed_fprint-start.c
+placeholders:
+- library_name
+- tools_name
+---
+identifier: generate_version_fprint
+type: template
+file: yaltools_output/version_fprint.c
+placeholders:
+- library_name
+- tools_name
+---
+identifier: main
+type: group
+operations:
+- generate_header
+- generate_includes
+- generate_initialize
+- generate_copyright_fprint
+- generate_version_fprint
+- generate_version_detailed_fprint

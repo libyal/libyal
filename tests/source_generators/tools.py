@@ -202,6 +202,116 @@ class ToolSourceFileGeneratorTest(test_lib.BaseTestCase):
                     os.path.exists(os.path.join(tools_dir, "mount_handle.c"))
                 )
 
+    def testGenerateOutputSourceFileWithMakefileAM(self):
+        """Tests Generate for yaltools_output.c using Makefile.am dependencies."""
+        data_directory = self._GetDataDirectory()
+        template_directory = os.path.join(data_directory, "source", "yaltools")
+        project_config = self._CreateProjectConfig("libcreg")
+        project_config.tools_authors = [
+            "Omar Choudary <choudary.omar@gmail.com>",
+            "Joachim Metz <joachim.metz@gmail.com>",
+        ]
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            proj_root = os.path.join(temp_dir, "libcreg")
+            tools_dir = os.path.join(proj_root, "cregtools")
+            os.makedirs(tools_dir)
+
+            with open(
+                os.path.join(proj_root, "Makefile.am"), "w", encoding="utf8"
+            ) as fh:
+                fh.write(
+                    "SUBDIRS = \\\n"
+                    "\tinclude \\\n"
+                    "\tcommon \\\n"
+                    "\tlibcerror \\\n"
+                    "\tlibuna \\\n"
+                    "\tlibbfio \\\n"
+                    "\tlibfcache \\\n"
+                    "\tlibfdata \\\n"
+                    "\tlibcreg \\\n"
+                    "\tcregtools\n"
+                )
+
+            for filename in (
+                "cregtools_libcerror.h",
+                "cregtools_libuna.h",
+                "cregtools_libbfio.h",
+                "cregtools_libfcache.h",
+                "cregtools_output.c",
+            ):
+                with open(
+                    os.path.join(tools_dir, filename), "w", encoding="utf8"
+                ) as fh:
+                    fh.write("")
+
+            generator = tools.ToolSourceFileGenerator(
+                temp_dir, data_directory, template_directory
+            )
+            writer = output_writers.FileWriter(proj_root)
+
+            with self._ChangeDirectory(proj_root):
+                generator.Generate(project_config, writer)
+
+            with open(
+                os.path.join(tools_dir, "cregtools_output.c"), "r", encoding="utf8"
+            ) as fh:
+                content = fh.read()
+
+            self.assertIn("cregtools_output_initialize(", content)
+            self.assertIn("buffer_size = BUFSIZ;", content)
+            self.assertIn('_( "Omar Choudary, Joachim Metz" )', content)
+            self.assertIn('#include "cregtools_libbfio.h"', content)
+            self.assertIn('#include "cregtools_libfcache.h"', content)
+            self.assertIn('#include "cregtools_libuna.h"', content)
+            self.assertNotIn('#include "cregtools_libfdata.h"', content)
+            self.assertIn('", libuna %s",\n\t LIBUNA_VERSION_STRING', content)
+            self.assertIn('", libbfio %s",\n\t LIBBFIO_VERSION_STRING', content)
+            self.assertIn('", libfcache %s",\n\t LIBFCACHE_VERSION_STRING', content)
+            self.assertNotIn("LIBFDATA_VERSION_STRING", content)
+            self.assertNotIn("LIBCERROR_VERSION_STRING", content)
+
+    def testGenerateOutputSourceFileWithoutMakefileAM(self):
+        """Tests Generate for yaltools_output.c without Makefile.am."""
+        data_directory = self._GetDataDirectory()
+        template_directory = os.path.join(data_directory, "source", "yaltools")
+        project_config = self._CreateProjectConfig("libtableau")
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            proj_root = os.path.join(temp_dir, "libtableau")
+            tools_dir = os.path.join(proj_root, "tableautools")
+            os.makedirs(tools_dir)
+
+            for filename in (
+                "tableautools_libcerror.h",
+                "tableautools_libtableau.h",
+                "tableautools_libuna.h",
+                "tableautools_output.c",
+            ):
+                with open(
+                    os.path.join(tools_dir, filename), "w", encoding="utf8"
+                ) as fh:
+                    fh.write("")
+
+            generator = tools.ToolSourceFileGenerator(
+                temp_dir, data_directory, template_directory
+            )
+            writer = output_writers.FileWriter(proj_root)
+
+            with self._ChangeDirectory(proj_root):
+                generator.Generate(project_config, writer)
+
+            with open(
+                os.path.join(tools_dir, "tableautools_output.c"), "r", encoding="utf8"
+            ) as fh:
+                content = fh.read()
+
+            self.assertIn("tableautools_output_initialize(", content)
+            self.assertIn('_( "Author" )', content)
+            self.assertIn('#include "tableautools_libuna.h"', content)
+            self.assertIn('", libuna %s",\n\t LIBUNA_VERSION_STRING', content)
+            self.assertNotIn("LIBCERROR_VERSION_STRING", content)
+
 
 if __name__ == "__main__":
     unittest.main()

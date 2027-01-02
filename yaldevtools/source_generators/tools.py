@@ -8,6 +8,21 @@ from yaldevtools.source_generators import interface
 class ToolSourceFileGenerator(interface.SourceFileGenerator):
     """Tool source file generator."""
 
+    _OUTPUT_EXCLUDED_DEPENDENCIES = frozenset(
+        [
+            "libcdata",
+            "libcdatetime",
+            "libcdirectory",
+            "libcerror",
+            "libcfile",
+            "libclocale",
+            "libcnotify",
+            "libcpath",
+            "libcsplit",
+            "libcthreads",
+        ]
+    )
+
     def _GenerateGetoptSwitch(self, project_configuration, tool_options):
         """Generates a getopt switch.
 
@@ -1869,6 +1884,81 @@ class ToolSourceFileGenerator(interface.SourceFileGenerator):
 
         return options
 
+    def _GenerateOutputSourceFile(
+        self, project_configuration, template_mappings, output_filename
+    ):
+        """Generates a tools output source file.
+
+        Args:
+          project_configuration (ProjectConfiguration): project configuration.
+          template_mappings (dict[str, str]): template mappings, where the key
+              maps to the name of a template variable.
+          output_filename (str): path of the output file.
+        """
+        author_names = [
+            author.partition("<")[0].strip()
+            for author in project_configuration.tools_authors
+        ]
+        template_mappings["tools_author_names"] = ", ".join(author_names)
+        template_mappings["tools_output_dependencies"] = (
+            self._GetToolsOutputDependencies(project_configuration)
+        )
+        self._GenerateSectionsFromOperationsFile(
+            "yaltools_output.c.yaml",
+            "main",
+            project_configuration,
+            template_mappings,
+            output_filename,
+        )
+        del template_mappings["tools_author_names"]
+        del template_mappings["tools_output_dependencies"]
+
+    def _GetToolsOutputDependencies(self, project_configuration):
+        """Retrieves the dependencies for the tools output source file.
+
+        Args:
+          project_configuration (ProjectConfiguration): project configuration.
+
+        Returns:
+          list[str]: library names of dependencies for detailed version output.
+        """
+        tools_path = os.path.join(
+            self._projects_directory,
+            project_configuration.library_name,
+            project_configuration.tools_directory,
+        )
+        makefile_am_path = os.path.join(
+            self._projects_directory,
+            project_configuration.library_name,
+            "Makefile.am",
+        )
+        if os.path.exists(makefile_am_path):
+            makefile_am_file = self._GetMainMakefileAM(project_configuration)
+            candidate_libraries = makefile_am_file.libraries
+        else:
+            candidate_libraries = []
+            header_prefix = f"{project_configuration.tools_directory:s}_lib"
+            prefix_length = len(project_configuration.tools_directory) + 1
+            for entry in sorted(os.listdir(tools_path)):
+                if entry.startswith(header_prefix) and entry.endswith(".h"):
+                    library_name = entry[prefix_length:-2]
+                    if library_name != project_configuration.library_name:
+                        candidate_libraries.append(library_name)
+
+        dependencies = []
+        for library_name in candidate_libraries:
+            if library_name in self._OUTPUT_EXCLUDED_DEPENDENCIES:
+                continue
+
+            header_path = os.path.join(
+                tools_path,
+                f"{project_configuration.tools_directory:s}_{library_name:s}.h",
+            )
+            if os.path.exists(header_path):
+                dependencies.append(library_name)
+
+        return dependencies
+
     def Generate(self, project_configuration, output_writer):
         """Generates tools source files.
 
@@ -1889,11 +1979,14 @@ class ToolSourceFileGenerator(interface.SourceFileGenerator):
         template_mappings = self._GetTemplateMappings(
             project_configuration, authors_separator=",\n *                          "
         )
-        # TODO: add support for ouput.[ch]
+        # TODO: add support for output.h
 
         for directory_entry in os.listdir(self._templates_path):
             # Ignore yaltools_library.h in favor of yaltools_libyal.h
             if directory_entry == library_header:
+                continue
+
+            if directory_entry.endswith(".yaml"):
                 continue
 
             template_filename = os.path.join(self._templates_path, directory_entry)
@@ -1918,6 +2011,15 @@ class ToolSourceFileGenerator(interface.SourceFileGenerator):
                 continue
 
             self._GenerateSection(template_filename, template_mappings, output_filename)
+
+        output_filename = os.path.join(
+            project_configuration.tools_directory,
+            f"{project_configuration.tools_directory:s}_output.c",
+        )
+        if os.path.exists(output_filename):
+            self._GenerateOutputSourceFile(
+                project_configuration, template_mappings, output_filename
+            )
 
         self._GenerateInfoTool(project_configuration, template_mappings, output_writer)
 
